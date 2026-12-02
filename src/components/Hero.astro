@@ -1,31 +1,58 @@
 ---
 import { getSite } from '../lib/content';
 const site = await getSite();
-const headline = site.data.intro.map((s) => s.text).join(' ');
+// each intro entry in site.md is one line of the headline
+const lines = site.data.intro.map((s) => s.text);
 ---
 
 <section class="hero" aria-label="About">
-  <h1 class="intro">{headline}</h1>
+  <h1 class="intro" aria-label={lines.join(' ')}>
+    {lines.map((line) => <span class="line" aria-hidden="true"><span class="inner">{line}</span></span>)}
+  </h1>
+  <img class="object" src="/hero-glasses.png" width="953" height="286" alt="Liquid chrome smart glasses" fetchpriority="high" />
 </section>
 
 <style>
-  /* the headline owns the first screen, centred; the work starts below the fold */
   .hero {
-    display: flex; align-items: center; justify-content: center; text-align: center;
-    /* .page already pads the top by the header + 24px; the matching bottom padding keeps the centre true */
-    min-height: calc(100svh - var(--header-h) - 24px);
-    padding-bottom: 24px;
+    --gw: min(62vw, 880px);        /* glasses width */
+    --gh: calc(var(--gw) * 0.3);   /* glasses height (image is ~3.3:1) */
+    position: relative; overflow: hidden;
+    /* one screen below the header (.page pads the top by the header + 24px), edge to edge */
+    height: calc(100svh - var(--header-h) - 24px); min-height: 520px;
+    margin-inline: calc(-1 * var(--gutter));
+    display: flex; align-items: flex-end;
+    /* the headline's last line overlaps the top ~10% of the glasses */
+    padding-bottom: calc(var(--gh) * 0.9);
   }
   .intro {
-    margin: 0;
-    font-size: clamp(32px, 5.4vw, 96px);
-    line-height: 1.06;
-    letter-spacing: -0.025em;
-    font-family: var(--display);
-    font-weight: 500;
-    max-width: 15em;
+    width: 100%; margin: 0; padding-inline: var(--gutter); text-align: center;
+    font: 700 clamp(44px, min(11.6vw, 17.5vh), 200px)/0.92 'Playfair Display', 'Times New Roman', serif;
+    letter-spacing: -0.035em;
     color: var(--fg);
-    text-wrap: balance;
   }
-  @media (max-width: 560px) { .intro { font-size: calc((100vw - 36px) / 10.5); } }
+  /* each line clips for the reveal; pad + pull back so descenders (g, p) stay intact */
+  .line { display: block; overflow: hidden; padding-bottom: 0.14em; margin-bottom: -0.14em; }
+  .inner { display: inline-block; }
+  .object {
+    position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; margin-inline: auto;
+    width: var(--gw); pointer-events: none;
+  }
+  @media (max-width: 720px) { .hero { --gw: 120vw; } }
 </style>
+
+<script>
+  // Lines rise in one after another, then the glasses float up. Plays on a full page load only.
+  document.addEventListener('astro:page-load', () => {
+    const root = document.documentElement;
+    const hero = document.querySelector('.hero');
+    if (!hero || root.classList.contains('nav') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    // wait for the intro curtain to start lifting
+    const wait = root.classList.contains('has-loader') ? 900 : 0;
+    hero.querySelectorAll('.inner').forEach((line, i) => {
+      line.animate([{ transform: 'translateY(110%)' }, { transform: 'none' }],
+        { duration: 1100, delay: wait + 100 + i * 120, easing: 'cubic-bezier(0.165, 0.84, 0.44, 1)', fill: 'backwards' });
+    });
+    hero.querySelector('.object')?.animate([{ opacity: 0, transform: 'translateY(120px)' }, { opacity: 1, transform: 'none' }],
+      { duration: 1200, delay: wait + 400, easing: 'cubic-bezier(0.215, 0.61, 0.355, 1)', fill: 'backwards' });
+  });
+</script>
