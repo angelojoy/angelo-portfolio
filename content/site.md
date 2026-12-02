@@ -8,7 +8,6 @@ name: Angelo Joy
 role: Digital & Graphic Designer
 location: Based in Ireland
 timezone: Europe/Dublin   # for the live clock in the footer (e.g. Europe/London, America/New_York)
-available: Open for freelance & full-time roles
 email: angelojoyirl@gmail.com
 # Portrait for the About pop-up (file lives in /public)
 photo: /portrait.jpg

@@ -1,13 +1,13 @@
 @import '@fontsource-variable/instrument-sans/index.css';
 
 :root {
-  --bg: #f3f2ee;
-  --surface: #e8e7e1;
+  --bg: #ffffff;
+  --surface: #f2f2f2;
   --raised: #ffffff;
   --fg: #121211;
-  --muted: #5f5d58;
-  --faint: #a9a7a0;
-  --line: #d9d7d0;
+  --muted: #5e5e5e;
+  --faint: #a8a8a8;
+  --line: #e4e4e4;
   --accent: #2F6BFF;
   /* the loader curtain keeps the site colour even on a project page that recolours the rest */
   --brand: var(--accent);

@@ -56,7 +56,6 @@ role: Lead designer
 tools: [Illustrator, InDesign]
 disciplines: [graphic]          # graphic | digital | motion | video | ai  (see site.md)
 cover: cover.jpg
-note: Started from the bean bag stencil.   # optional, appears in "Show the thinking" mode
 embed: https://vimeo.com/123456789          # optional, one link or a list; shown above the gallery
 link: { label: "Visit the site", url: "https://example.com" }   # optional
 captions:                                   # optional, per image
@@ -119,8 +118,6 @@ intro:
 If a sentence highlights something that has no work projects (like `ai`), it automatically
 becomes a link to the Experiments page.
 
-Each project's or experiment's `note:` line is what shows up as a comment bubble in **Show the thinking** mode (press `T`).
-
 ---
 
 ## See it on your computer
@@ -162,4 +159,4 @@ Then change `site:` in `astro.config.mjs` to your domain so share previews use t
 - **Résumé link:** put your PDF at `public/resume.pdf`.
 - **Footer clock:** set `timezone:` in `site.md`.
 - **Colours & fonts:** `src/styles/global.css`, top of the file.
-- Light/dark mode follows the visitor's system setting.
+- The site opens in the light (white) theme; the header toggle switches to dark for that visit.
