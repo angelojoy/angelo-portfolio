@@ -28,10 +28,12 @@ disciplines:
   video: Video
   ai: AI
 
-# The headline on the home page.
+# The headline on the home page. Each entry is one line.
 intro:
-  - text: Designer driven by empathy, purposeful planning, and high-impact design.
+  - text: Designing for now
     key: true
+  - text: and building
+  - text: what's to come
 
 # Short headline shown in the Spatial view.
 spatialTitle: 'A creative world shaped by culture, emotion and meaning.'
