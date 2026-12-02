@@ -17,6 +17,9 @@ export default function remarkMedia() {
       for (const k of kids) {
         const t = k.type === 'paragraph' && k.children?.length === 1 && k.children[0].type === 'text' ? k.children[0].value.trim() : '';
         if (t === ':::grid') out.push({ type: 'html', value: '<div class="img-grid">' });
+        else if (t === ':::grid2') out.push({ type: 'html', value: '<div class="img-grid two">' });
+        else if (t === ':::tall') out.push({ type: 'html', value: '<div class="img-tall">' });
+        else if (t === ':::compare') out.push({ type: 'html', value: '<div class="compare">' });
         else if (t === ':::') out.push({ type: 'html', value: '</div>' });
         else out.push(k);
       }
@@ -27,7 +30,24 @@ export default function remarkMedia() {
       if (node.type === 'image' && !/^([a-z]+:|\/|\.)/i.test(node.url)) node.url = `./${node.url}`;
       // Write-up images sit in a column of at most 1100px, so size the srcset for that
       if (node.type === 'image') node.data = { ...node.data, hProperties: { sizes: '(max-width: 1100px) 100vw, 1100px', widths: [640, 1100, 1600, 2200] } };
+      // "## Research / Headline" is a case-study section: small label, big headline, anchor named after the label
+      const first = node.type === 'heading' && node.depth === 2 ? node.children[0] : null;
+      if (first?.type === 'text' && first.value.includes(' / ')) {
+        const [label, ...rest] = first.value.split(' / ');
+        const span = (name, value) => ({ type: 'emphasis', data: { hName: 'span', hProperties: { className: [name] } }, children: [{ type: 'text', value }] });
+        node.children = [span('sec-label', label), { type: 'text', value: ' ' }, span('sec-title', rest.join(' / ')), ...node.children.slice(1)];
+        node.data = { ...node.data, hProperties: { id: label.toLowerCase().replace(/[^a-z0-9]+/g, '-') } };
+      }
       if (node.type !== 'paragraph') return;
+      // ![Alt](01.jpg "Caption") on its own line gets a visible caption
+      const solo = node.children.length === 1 ? node.children[0] : null;
+      if (solo?.type === 'image' && solo.title) {
+        const caption = { type: 'emphasis', data: { hName: 'figcaption' }, children: [{ type: 'text', value: solo.title }] };
+        solo.title = null;
+        node.data = { ...node.data, hName: 'figure' };
+        node.children.push(caption);
+        return;
+      }
       const parts = node.children.map((c) => (c.type === 'link' ? c.url : c.value ?? '')).join('\n').split(/\s+/).filter(Boolean);
       if (parts.length && parts.every(isLinkedInUrl)) {
         node.type = 'html';
