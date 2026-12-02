@@ -12,29 +12,12 @@ const experiments = await getItems('experiments');
 <Base page="home">
   <Spatial items={[...work, ...experiments]} slot="full" />
   <div class="home">
-    <div class="left"><Hero /></div>
+    <Hero />
     <WorkIndex work={work} />
   </div>
 </Base>
 
 <style>
-  .home {
-    --home-top: clamp(var(--space-3), 8vh, var(--space-12));
-    display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    gap: clamp(var(--space-4), 5vw, var(--space-12));
-    padding-top: var(--home-top);
-    align-items: start;
-  }
-  .left {
-    position: sticky;
-    top: calc(var(--header-h) + var(--home-top));
-  }
-  @media (max-width: 960px) {
-    .home { grid-template-columns: minmax(0, 1fr); padding-top: 24px; }
-    .left { position: static; }
-    .left :global(.hero) { gap: var(--space-4); }
-  }
   :global(body.spatial-on) { overflow: hidden; }
   :global(body.spatial-on .page) { display: none; }
 </style>
