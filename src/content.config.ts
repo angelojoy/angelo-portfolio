@@ -59,6 +59,8 @@ const entry = z.object({
   link: z.object({ label: z.string(), url: z.string() }).nullish(),
   embed: z.union([z.string(), z.array(z.string())]).nullish(),
   study: study.nullish(),
+  // Long case study: a facts row, numbered sections with a side index. Write sections as "## Label / Headline".
+  facts: z.array(z.object({ label: z.string(), value: z.string() })).default([]),
   // background colour for the case study page, e.g. "#008765"
   bg: z.string().nullish(),
   order: z.number().default(100),

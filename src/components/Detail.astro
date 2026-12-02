@@ -8,12 +8,17 @@ import { embedUrl } from '../lib/embed.mjs';
 interface Props { item: Item; next: Item; prev: Item; backLabel: string; backHref: string }
 const { item, next, prev, backLabel, backHref } = Astro.props;
 const site = await getSite();
-const { Content } = await render(item.body);
+const { Content, headings } = await render(item.body);
 const d = item.data;
+// Long case studies (those with `facts`) get a facts row and a side index of their sections
+const isCase = d.facts.length > 0;
+const sections = isCase
+  ? headings.filter((h) => h.depth === 2).map((h) => ({ id: h.slug, label: h.slug.replace(/-/g, ' ') }))
+  : [];
 
 const study = d.study;
 // With a study, the cards already cover client, type, role, tools and credits, so the header block is dropped
-const meta = study
+const meta = study || isCase
   ? []
   : ([
       ['Client', d.client],
@@ -48,7 +53,7 @@ const cover = item.cover;
 const media: Media[] = item.gallery;
 ---
 
-<article class="detail" data-gap={d.gap}>
+<article class:list={['detail', { case: isCase }]} data-gap={d.gap}>
   <a href={backHref} class="back label"><span aria-hidden="true">←</span> {backLabel}</a>
 
   <header class="head">
@@ -58,6 +63,10 @@ const media: Media[] = item.gallery;
 
     {meta.length > 0 && <dl class="meta">
       {meta.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
+    </dl>}
+
+    {isCase && <dl class="facts">
+      {d.facts.map((f) => <div><dt class="label">{f.label}</dt><dd>{f.value}</dd></div>)}
     </dl>}
   </header>
 
@@ -113,9 +122,16 @@ const media: Media[] = item.gallery;
     </section>
   )}
 
-  <div class="story">
-    <Content />
-    {d.link && <p><a href={d.link.url} class="ext" target="_blank" rel="noopener">{d.link.label} <span aria-hidden="true">↗</span></a></p>}
+  <div class="body">
+    {sections.length > 0 && (
+      <nav class="toc" aria-label="Sections">
+        <ol>{sections.map((s) => <li><a href={`#${s.id}`} class="label">{s.label}</a></li>)}</ol>
+      </nav>
+    )}
+    <div class="story">
+      <Content />
+      {d.link && <p><a href={d.link.url} class="ext" target="_blank" rel="noopener">{d.link.label} <span aria-hidden="true">↗</span></a></p>}
+    </div>
   </div>
 
   <div class="gallery">
@@ -157,6 +173,39 @@ const media: Media[] = item.gallery;
 </article>
 
 <script>
+  // Case studies: the side index follows the reader, and ":::compare" pairs become a drag slider.
+  function initCase() {
+    const root = document.querySelector<HTMLElement>('.detail.case');
+    if (!root) return;
+    const ac = new AbortController();
+    document.addEventListener('astro:before-swap', () => ac.abort(), { once: true });
+    const links = [...root.querySelectorAll<HTMLAnchorElement>('.toc a')];
+    const targets = links.map((a) => document.getElementById(a.hash.slice(1)));
+    const spy = () => {
+      let on = 0;
+      targets.forEach((t, i) => { if (t && t.getBoundingClientRect().top < innerHeight * 0.35) on = i; });
+      links.forEach((a, i) => (i === on ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+    };
+    window.addEventListener('scroll', spy, { passive: true, signal: ac.signal });
+    spy();
+    links.forEach((a, i) => a.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      targets[i]?.scrollIntoView({ behavior: calm ? 'auto' : 'smooth' });
+    }, { signal: ac.signal }));
+    root.querySelectorAll<HTMLElement>('.compare:not(.ready)').forEach((box) => {
+      const range = document.createElement('input');
+      range.type = 'range';
+      range.min = '0'; range.max = '100'; range.value = '50';
+      range.setAttribute('aria-label', 'Compare wireframe and final screen');
+      range.addEventListener('input', () => box.style.setProperty('--pos', range.value + '%'));
+      box.append(range);
+      box.classList.add('ready');
+    });
+  }
+  document.addEventListener('astro:page-load', initCase);
+
   // Back to the index: when the entry just before this one is the home page, step back through history
   // (same transition and restored scroll as the browser's own Back); otherwise navigate there normally.
   document.addEventListener('click', (e) => {
@@ -303,6 +352,65 @@ const media: Media[] = item.gallery;
     .story { font-size: 16px; }
   }
 
+  /* ── Long case study ── */
+  .detail.case { max-width: 1280px; }
+  .case .hero { aspect-ratio: auto; border: 1px solid var(--line); border-radius: 4px; }
+  .case .hero :global(img) { height: auto; }
+  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 20px 24px; margin: 40px 0 0; padding-top: 24px; border-top: 1px solid var(--line); }
+  .facts dd { margin: 6px 0 0; font-size: 14px; line-height: 1.4; }
+  .case .body { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: clamp(24px, 4vw, 64px); }
+  .toc ol { list-style: none; margin: 0; padding: 0; position: sticky; top: calc(var(--header-h) + 40px); display: grid; gap: 14px; counter-reset: toc; }
+  .toc li { counter-increment: toc; display: flex; gap: 10px; align-items: baseline; }
+  .toc li::before { content: counter(toc, decimal-leading-zero); font-size: 11px; color: var(--faint); }
+  .toc a { padding-bottom: 2px; border-bottom: 1px solid transparent; transition: color var(--dur-1), border-color var(--dur-1); }
+  .toc a:hover, .toc a[aria-current] { color: var(--fg); }
+  .toc a[aria-current] { border-bottom-color: var(--fg); }
+  .case .story { counter-reset: sec; }
+  .case .story > :global(:is(p, ul, ol, h2, h3, blockquote)) { max-width: 660px; }
+  .case .story > :global(p:has(img)) { max-width: none; }
+  /* screens are tall at full width, so single figures and the slider stop at a comfortable reading size */
+  .case .story > :global(:is(figure, .compare)) { max-width: 880px; }
+  .case .story :global(figure:has(img[alt^='Customer journey'])) { max-width: none; }
+  .case .story > :global(h2) { counter-increment: sec; display: grid; gap: 12px; margin: clamp(56px, 9vh, 104px) 0 20px; padding-top: 32px; border-top: 1px solid var(--line); scroll-margin-top: calc(var(--header-h) + 16px); text-transform: none; letter-spacing: normal; }
+  .case .story > :global(h2:first-of-type) { margin-top: 32px; }
+  .case .story :global(.sec-label) { font: 400 12px/1.4 var(--mono); font-style: normal; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+  .case .story :global(.sec-label)::before { content: counter(sec, decimal-leading-zero) '  '; white-space: pre; }
+  .case .story :global(.sec-title) { font: 500 clamp(28px, 3.4vw, 40px)/1.1 var(--display); font-style: normal; letter-spacing: -0.02em; color: var(--fg); text-wrap: balance; }
+  .case .story > :global(h3) { margin: 2.2em 0 0.7em; font: 500 22px/1.25 var(--display); letter-spacing: -0.01em; text-transform: none; color: var(--fg); }
+  .case .story :global(strong) { color: var(--fg); font-weight: 600; }
+  .case .story > :global(ol) { list-style: none; padding: 0; counter-reset: step; }
+  .case .story > :global(ol > li) { counter-increment: step; display: block; position: relative; padding: 14px 0 14px 44px; border-top: 1px solid var(--line); }
+  .case .story > :global(ol > li)::before { content: counter(step, decimal-leading-zero); position: absolute; left: 0; font-size: 12px; color: var(--faint); }
+  .case .story > :global(blockquote) { margin: 24px 0 32px; padding-left: 20px; border-left: 2px solid var(--accent); color: var(--fg); font: 500 22px/1.35 var(--display); }
+  .case .story :global(blockquote p) { margin: 0; }
+  .case .story :global(figure) { margin: 24px 0 32px; }
+  .case .story :global(figure img) { border: 1px solid var(--line); }
+  .case .story :global(figcaption) { margin-top: 10px; font-size: 13px; font-style: normal; color: var(--muted); }
+  .case .story :global(.img-grid) { margin: 16px 0; }
+  .case .story :global(.img-grid img) { border: 1px solid var(--line); }
+  .case .story :global(.img-grid.two) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .case .story > :global(.img-tall) { max-width: 520px; }
+  .case .story > :global(table) { display: block; overflow-x: auto; width: 100%; border-collapse: collapse; margin: 8px 0 32px; font-size: 15px; line-height: 1.45; }
+  .case .story :global(tbody), .case .story :global(thead) { width: 100%; }
+  .case .story :global(:is(th, td)) { text-align: left; vertical-align: top; padding: 12px 16px 12px 0; border-bottom: 1px solid var(--line); min-width: 140px; }
+  .case .story :global(th) { color: var(--fg); font-weight: 600; }
+  .case .story :global(code) { font-size: 0.9em; background: var(--surface); padding: 1px 5px; border-radius: 4px; }
+  /* wireframe / final slider; without script the two simply sit side by side */
+  .case .story :global(.compare) { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 24px 0 8px; --pos: 50%; }
+  .case .story :global(.compare p) { margin: 0; }
+  .case .story :global(.compare img) { width: 100%; aspect-ratio: 6 / 5; object-fit: cover; object-position: top; border: 1px solid var(--line); animation: none; }
+  .case .story :global(.compare.ready) { position: relative; grid-template-columns: 1fr; }
+  .case .story :global(.compare.ready p) { grid-area: 1 / 1; }
+  /* wireframe shows left of the handle, final screen right of it */
+  .case .story :global(.compare.ready p:nth-of-type(2)) { clip-path: inset(0 0 0 var(--pos)); }
+  .case .story :global(.compare.ready)::after { content: ''; position: absolute; top: 0; bottom: 0; left: var(--pos); width: 2px; margin-left: -1px; background: var(--accent); pointer-events: none; }
+  .case .story :global(.compare input) { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
+  .case .story :global(.compare:focus-within) { outline: 2px solid var(--accent); outline-offset: 3px; }
+  @media (max-width: 960px) {
+    .case .body { grid-template-columns: minmax(0, 1fr); }
+    .toc { display: none; }
+  }
+
   .gallery { display: grid; gap: clamp(12px, 1.5vw, 24px); }
   .fig { margin: 0; }
   .fig .frame { border-radius: 2px; }
@@ -318,5 +426,5 @@ const media: Media[] = item.gallery;
   .next .pt { font-size: clamp(22px, 2.8vw, 36px); color: var(--fg); letter-spacing: -0.03em; font-weight: 500; }
   .pg:hover .pt { color: var(--accent); }
   .top:hover { color: var(--fg); }
-  @media (max-width: 600px) { .top { display: none; } .pager { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 600px) { .top { display: none; } .pager { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .pg { min-width: 0; } .pt { overflow-wrap: anywhere; } .pager .next .pt { font-size: 18px; } }
 </style>
