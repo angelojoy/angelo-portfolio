@@ -13,7 +13,6 @@ const site = defineCollection({
     role: z.string(),
     location: z.string().optional(),
     timezone: z.string().default('Europe/Dublin'),
-    available: z.string().optional(),
     email: z.string(),
     photo: z.string().optional(),
     links: z.array(z.object({ label: z.string(), url: z.string() })).default([]),
@@ -59,7 +58,6 @@ const entry = z.object({
   captions: z.record(z.string()).default({}),
   link: z.object({ label: z.string(), url: z.string() }).nullish(),
   embed: z.union([z.string(), z.array(z.string())]).nullish(),
-  note: z.string().nullish(),
   study: study.nullish(),
   // background colour for the case study page, e.g. "#008765"
   bg: z.string().nullish(),

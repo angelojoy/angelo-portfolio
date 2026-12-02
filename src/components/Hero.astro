@@ -1,20 +1,11 @@
 ---
 import { getSite } from '../lib/content';
-import Breathe from './Breathe.astro';
 const site = await getSite();
 const headline = site.data.intro.map((s) => s.text).join(' ');
 ---
 
 <section class="hero" aria-label="About">
   <h1 class="intro">{headline}</h1>
-
-  <dl class="facts">
-    <div><dt class="label">Role</dt><dd>{site.data.role}</dd></div>
-    {site.data.location && <div><dt class="label">Location</dt><dd>{site.data.location}</dd></div>}
-    {site.data.available && <div><dt class="label">Status</dt><dd><span class="avail"></span>{site.data.available}</dd></div>}
-  </dl>
-
-  <Breathe />
 </section>
 
 <style>
@@ -33,10 +24,4 @@ const headline = site.data.intro.map((s) => s.text).join(' ');
 
   @media (max-width: 960px) { .intro { font-size: clamp(26px, calc((100vw - 68px) / 12), 56px); max-width: 18em; } }
   @media (max-width: 560px) { .intro { font-size: calc((100vw - 36px) / 12.5); } }
-
-  .facts { display: flex; flex-wrap: wrap; gap: 16px clamp(24px, 3vw, 48px); margin: 0; }
-  .facts dd { text-wrap: balance; }
-  @media (min-width: 721px) { .facts dd { white-space: nowrap; } }
-  .facts dd { margin: 4px 0 0; font-size: 14px; }
-  .avail { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #22c55e; margin-right: 8px; vertical-align: 2px; }
 </style>
