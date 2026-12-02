@@ -120,6 +120,8 @@ const ogImage = image ? new URL(image, Astro.site).href : undefined;
           for (let i = 0; i < tie; i++) {
             const at = data.lastIndexOf(' ');
             if (at < 1) break;
+            // in large type a long tied tail can be wider than a phone, which stretches the whole page
+            if (el.matches('h1, h2, h3, .pt') && data.length - data.lastIndexOf(' ', at - 1) - 1 > 14) break;
             data = data.slice(0, at) + ' ' + data.slice(at + 1);
           }
           last.data = data + last.data.slice(last.data.replace(/\s+$/, '').length);
