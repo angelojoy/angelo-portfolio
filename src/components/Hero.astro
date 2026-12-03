@@ -83,13 +83,16 @@ const lines = site.data.intro.map((s) => s.text);
     const root = document.documentElement;
     const hero = document.querySelector('.hero');
     if (!hero || root.classList.contains('nav') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    // wait for the intro curtain to start lifting
-    const wait = root.classList.contains('has-loader') ? 900 : 0;
-    hero.querySelectorAll('.inner').forEach((line, i) => {
+    const anims = [...hero.querySelectorAll('.inner')].map((line, i) =>
       line.animate([{ transform: 'translateY(110%)' }, { transform: 'none' }],
-        { duration: 1100, delay: wait + 100 + i * 120, easing: 'cubic-bezier(0.165, 0.84, 0.44, 1)', fill: 'backwards' });
-    });
-    hero.querySelector('.object')?.animate([{ opacity: 0, transform: 'translateY(120px)' }, { opacity: 1, transform: 'none' }],
-      { duration: 1200, delay: wait + 400, easing: 'cubic-bezier(0.215, 0.61, 0.355, 1)', fill: 'backwards' });
+        { duration: 1100, delay: 100 + i * 120, easing: 'cubic-bezier(0.165, 0.84, 0.44, 1)', fill: 'backwards' }));
+    const object = hero.querySelector('.object')?.animate([{ opacity: 0, transform: 'translateY(120px)' }, { opacity: 1, transform: 'none' }],
+      { duration: 1200, delay: 400, easing: 'cubic-bezier(0.215, 0.61, 0.355, 1)', fill: 'backwards' });
+    if (object) anims.push(object);
+    // hold the first frame until the intro curtain starts lifting
+    if (root.classList.contains('has-loader') && !root.classList.contains('loader-lift')) {
+      anims.forEach((a) => a.pause());
+      document.addEventListener('loader:lift', () => anims.forEach((a) => a.play()), { once: true });
+    }
   });
 </script>

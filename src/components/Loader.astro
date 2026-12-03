@@ -1,73 +1,131 @@
 ---
+import { getImage } from 'astro:assets';
+import { getItems } from '../lib/content';
 interface Props { name: string }
 const { name } = Astro.props;
+
+// the name splits at its first space and project covers flick through the gap
+const [first, ...others] = name.split(' ');
+const covers = (await getItems('work')).flatMap((w) => (w.cover?.kind === 'image' ? [w.cover.image] : [])).slice(0, 6);
+// the second project's cover goes last: it is the frame that grows to fill the screen
+const order = covers.length > 2 ? [covers[0], ...covers.slice(2), covers[1]] : covers;
+const frames = await Promise.all(
+  order.map((src) => getImage({ src, width: Math.min(1600, src.width), format: 'webp', quality: 70 }).then((r) => r.src))
+);
 ---
 
 <div class="loader" aria-hidden="true">
-  <span class="loader__a">{name.charAt(0)}</span>
+  <span class="loader__word loader__word--left">{first}</span>
+  <span class="loader__word loader__word--right">{others.join(' ')}</span>
+  <div class="loader__frame">
+    {frames.map((src) => <img data-src={src} alt="" />)}
+  </div>
+  <span class="loader__count">0</span>
 </div>
 
 <style is:global>
   .loader { display: none; }
   html.has-loader { overflow: hidden; }
   html.has-loader .loader {
-    position: fixed; inset: 0; z-index: 200; display: block; background: var(--brand); overflow: hidden;
+    position: fixed; inset: 0; z-index: 200; display: block; overflow: hidden;
+    background: var(--bg); color: var(--fg);
   }
-  /* same face, weight and spacing as the header brand, so the letter can land on it exactly */
-  .loader__a {
-    position: absolute; top: 0; left: 0; transform-origin: 0 0; white-space: nowrap;
-    font-family: var(--display); font-weight: 500; letter-spacing: -0.01em; line-height: 1.5;
-    font-size: clamp(180px, 40vw, 380px); color: #fff; opacity: 0;
-    will-change: transform, filter, opacity;
+  .loader__word {
+    position: absolute; top: 50%; translate: 0 -50%; white-space: nowrap; opacity: 0;
+    font: 500 clamp(24px, 4.4vw, 60px)/1.4 var(--display); letter-spacing: -0.015em;
+  }
+  .loader__word--left { right: calc(50% + 0.13em); }
+  .loader__word--right { left: calc(50% + 0.13em); }
+  .loader__frame { position: absolute; z-index: 1; left: 50%; top: 50%; translate: -50% -50%; width: 0; height: 0; overflow: hidden; }
+  .loader__frame img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; opacity: 0; }
+  .loader__frame img.on { opacity: 1; }
+  .loader__count {
+    position: absolute; left: 0; right: 0; bottom: var(--space-4); text-align: center; opacity: 0;
+    font: 400 13px/1 var(--sans); font-variant-numeric: tabular-nums; color: var(--muted);
   }
 </style>
 
 <script>
   const root = document.documentElement;
   const loader = document.querySelector<HTMLElement>('.loader');
-  const letter = document.querySelector<HTMLElement>('.loader__a');
 
-  // Timeline (ms): the letter eases in, holds, then travels to the header brand while the curtain lifts.
-  const ENTER = 420, HOLD = 850, FLY = 850, REST = 1450;
+  // Timeline (ms): name rises → it parts around a small frame → covers flick through while the count
+  // runs to 100 → the last cover fills the screen → the whole curtain lifts off the page.
+  const ENTER = 550, OPEN = 450, FLASH = 170, EXPAND = 750, LIFT = 750;
   const OUT = 'cubic-bezier(0.2, 0.7, 0.1, 1)';
-  const IN_OUT = 'cubic-bezier(0.65, 0, 0.35, 1)';
+  const IN_OUT = 'cubic-bezier(0.76, 0, 0.24, 1)';
+  const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
-  const done = () => root.classList.remove('has-loader');
+  let lifted = false;
+  function lift() {
+    if (lifted) return;
+    lifted = true;
+    root.classList.add('loader-lift');
+    document.dispatchEvent(new CustomEvent('loader:lift')); // the hero starts its own entrance on this
+  }
+  const done = () => { lift(); root.classList.remove('has-loader'); };
 
-  async function play() {
-    if (!loader || !letter) return done();
-    try { await document.fonts.ready; } catch {}
-    const target = document.querySelector<HTMLElement>('.brand-init');
-    if (!target) return done();
+  async function play(el: HTMLElement) {
+    const left = el.querySelector<HTMLElement>('.loader__word--left')!;
+    const right = el.querySelector<HTMLElement>('.loader__word--right')!;
+    const frame = el.querySelector<HTMLElement>('.loader__frame')!;
+    const count = el.querySelector<HTMLElement>('.loader__count')!;
+    const imgs = [...frame.querySelectorAll('img')];
+    const loading = imgs.map((img) => { img.src = img.dataset.src!; return img.decode().catch(() => {}); });
+    await Promise.race([document.fonts.ready, sleep(800)]);
 
-    const a = letter.getBoundingClientRect();
-    const t = target.getBoundingClientRect();
-    const cx = (innerWidth - a.width) / 2, cy = (innerHeight - a.height) / 2;
-    const scale = t.height / a.height;
-    const ink = getComputedStyle(document.body).color;
-    const at = (x: number, y: number, s: number) => `translate(${x}px, ${y}px) scale(${s})`;
-    const total = HOLD + FLY;
+    const to = (node: HTMLElement, frames: Keyframe[], duration: number, easing = IN_OUT) =>
+      node.animate(frames, { duration, easing, fill: 'forwards' });
+    const x = (px: number, y = '0px') => `translate(${px}px, ${y})`;
+    // the two words start as one centred name
+    const shift = (left.offsetWidth - right.offsetWidth) / 2;
 
-    const move = letter.animate([
-      { transform: at(cx, cy, 0.92), opacity: 0, filter: 'blur(14px)', color: '#fff', easing: OUT },
-      { offset: ENTER / total, transform: at(cx, cy, 1), opacity: 1, filter: 'blur(0px)', color: '#fff' },
-      { offset: HOLD / total, transform: at(cx, cy, 1), opacity: 1, filter: 'blur(0px)', color: '#fff', easing: IN_OUT },
-      { transform: at(t.left, t.top, scale), opacity: 1, filter: 'blur(0px)', color: ink },
-    ], { duration: total, fill: 'forwards' });
+    [left, right].forEach((w) => to(w, [{ opacity: 0, transform: x(shift, '0.35em') }, { opacity: 1, transform: x(shift) }], ENTER, OUT));
+    // give the covers until the name has settled (and a little longer) to arrive; late ones are skipped
+    await Promise.all([sleep(ENTER + 100), Promise.race([Promise.all(loading), sleep(1200)])]);
+    const ready = imgs.filter((img) => img.complete && img.naturalWidth);
 
-    loader.animate(
-      [{ backgroundColor: getComputedStyle(loader).backgroundColor }, { backgroundColor: 'rgba(0, 0, 0, 0)' }],
-      { delay: HOLD, duration: FLY * 0.8, easing: IN_OUT, fill: 'forwards' },
-    );
+    if (ready.length) {
+      const w = Math.min(340, Math.max(96, innerWidth * 0.22)), h = w * 0.72;
+      const small = { width: `${w}px`, height: `${h}px` };
+      const apart = w / 2 + parseFloat(getComputedStyle(left).fontSize) * 0.28; // a little air beside the frame
+      ready[0].classList.add('on');
+      to(frame, [{ width: '0px', height: `${h}px` }, small], OPEN);
+      to(left, [{ transform: x(shift) }, { transform: x(-apart) }], OPEN);
+      to(right, [{ transform: x(shift) }, { transform: x(apart) }], OPEN);
+      to(count, [{ opacity: 0 }, { opacity: 1 }], OPEN, OUT);
 
-    // the rest of the name rises in just before the letter lands
-    setTimeout(() => root.classList.add('loader-rest'), REST);
-    try { await move.finished; } catch {}
+      // the count lands on 100 exactly as the last cover appears
+      const span = OPEN + Math.max(ready.length - 2, 0) * FLASH;
+      const start = performance.now();
+      const tick = (now: number) => {
+        const p = Math.min(1, Math.max(0, (now - start) / span));
+        count.textContent = String(Math.round(p * 100));
+        if (p < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+
+      await sleep(OPEN);
+      for (const img of ready.slice(1)) { img.classList.add('on'); await sleep(FLASH); }
+      count.textContent = '100';
+      await sleep(FLASH);
+
+      to(left, [{ opacity: 1, transform: x(-apart) }, { opacity: 0, transform: x(-innerWidth / 3) }], EXPAND);
+      to(right, [{ opacity: 1, transform: x(apart) }, { opacity: 0, transform: x(innerWidth / 3) }], EXPAND);
+      to(count, [{ opacity: 1 }, { opacity: 0 }], EXPAND / 3);
+      await to(frame, [small, { width: `${el.clientWidth}px`, height: `${el.clientHeight}px` }], EXPAND).finished;
+      frame.style.cssText = 'width: 100%; height: 100%';
+      frame.getAnimations().forEach((a) => a.cancel()); // keeps filling the screen if the window resizes
+      await sleep(150);
+    }
+
+    lift();
+    await to(el, [{ transform: 'none' }, { transform: 'translateY(-100%)' }], LIFT).finished;
     done();
   }
 
   if (root.classList.contains('has-loader')) {
-    play();
-    setTimeout(done, 4000);
+    if (loader) play(loader).catch(done); else done();
+    setTimeout(done, 8000); // never leave the page covered
   }
 </script>

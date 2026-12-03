@@ -9,8 +9,6 @@
   --faint: #a8a8a8;
   --line: #e4e4e4;
   --accent: #2F6BFF;
-  /* the loader curtain keeps the site colour even on a project page that recolours the rest */
-  --brand: var(--accent);
   --hover: var(--accent);
   --accent-glow: color-mix(in srgb, var(--accent) 35%, transparent);
   --accent-ink: #fff;

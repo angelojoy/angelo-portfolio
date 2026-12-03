@@ -87,19 +87,12 @@ const restLead = rest.slice(0, cut), lastWord = rest.slice(cut);
 
   button.nav-link { font: inherit; font-size: 14px; padding: 0; }
 
-  /* Name: the loader's "A" lands on the initial, then the rest rises in behind it. */
   .brand-name { display: inline-block; line-height: 1.5; }
   .brand-init, .brand-rest { display: inline-block; }
   .brand-rest { white-space: pre; }
   .brand-last { display: inline-block; transition: transform var(--dur-2) var(--ease); }
   .brand:hover .brand-last, .brand:focus-visible .brand-last { transform: translateX(6px); }
   @media (prefers-reduced-motion: reduce) { .brand:hover .brand-last, .brand:focus-visible .brand-last { transform: none; } }
-  /* while the intro plays the brand waits; the loader hands over and clears has-loader */
-  :global(html.has-loader) .brand-name { opacity: 0; }
-  :global(html.has-loader.loader-rest) .brand-name { opacity: 1; }
-  :global(html.has-loader.loader-rest) .brand-init { visibility: hidden; }
-  :global(html.loader-rest) .brand-rest { animation: name-rise var(--dur-3) var(--ease) backwards; }
-  @keyframes name-rise { from { opacity: 0; transform: translateY(6px); } }
 
   .theme-toggle { position: relative; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; color: var(--fg); transition: background var(--dur-1); }
   .theme-toggle:hover { background: var(--surface); }
