@@ -275,12 +275,18 @@ const media: Media[] = item.gallery;
   }
 
   /* ── Long case study ── */
-  .detail.case { max-width: 1280px; }
+  /* One reading column: title, facts, cover, copy, media and pager share its two edges.
+     The section index and the way back live in the margin to its left. */
+  .detail.case { --side: 160px; --gap: 64px; --column: 880px; max-width: calc(var(--side) + var(--gap) + var(--column)); }
+  .case > :is(.head, .hero, .body > .story, .pager) { min-width: 0; }
+  @media (min-width: 961px) { .case > :is(.head, .hero, .pager) { margin-left: calc(var(--side) + var(--gap)); } }
+  .case .title { font-size: clamp(40px, 4.8vw, 68px); }
   .case .hero { aspect-ratio: auto; border: 1px solid var(--line); border-radius: 4px; }
   .case .hero :global(img) { height: auto; }
-  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 20px 24px; margin: 40px 0 0; padding-top: 24px; border-top: 1px solid var(--line); }
+  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 20px 24px; margin: 40px 0 0; padding-top: 24px; border-top: 1px solid var(--line); }
+  @media (min-width: 761px) { .facts { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   .facts dd { margin: 6px 0 0; font-size: 14px; line-height: 1.4; }
-  .case .body { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: clamp(24px, 4vw, 64px); }
+  .case .body { display: grid; grid-template-columns: var(--side) minmax(0, 1fr); gap: var(--gap); }
   .toc ol { list-style: none; margin: 0; padding: 0; position: sticky; top: calc(var(--header-h) + 40px); display: grid; gap: 14px; counter-reset: toc; }
   .toc li { counter-increment: toc; display: flex; gap: 10px; align-items: baseline; }
   .toc li::before { content: counter(toc, decimal-leading-zero); font-size: 11px; color: var(--faint); }
@@ -288,11 +294,10 @@ const media: Media[] = item.gallery;
   .toc a:hover, .toc a[aria-current] { color: var(--fg); }
   .toc a[aria-current] { border-bottom-color: var(--fg); }
   .case .story { counter-reset: sec; }
-  .case .story > :global(:is(p, ul, ol, h2, h3, blockquote)) { max-width: 660px; }
-  .case .story > :global(p:has(img)) { max-width: none; }
-  /* screens are tall at full width, so single figures and the slider stop at a comfortable reading size */
-  .case .story > :global(:is(figure, .compare)) { max-width: 880px; }
-  .case .story :global(figure:has(img[alt^='Customer journey'])) { max-width: none; }
+  .case .story :global(:is(p, li, blockquote)) { text-wrap: wrap; }
+  /* key points sit in a tinted panel as wide as the copy */
+  .case .story > :global(ul) { margin: 24px 0 32px; padding: 24px 28px 24px 46px; background: var(--surface); border-radius: 12px; }
+  .case .story > :global(ul li + li) { margin-top: 8px; }
   .case .story > :global(h2) { counter-increment: sec; display: grid; gap: 12px; margin: clamp(56px, 9vh, 104px) 0 20px; padding-top: 32px; border-top: 1px solid var(--line); scroll-margin-top: calc(var(--header-h) + 16px); text-transform: none; letter-spacing: normal; }
   .case .story > :global(h2:first-of-type) { margin-top: 32px; }
   .case .story :global(.sec-label) { font: 400 12px/1.4 var(--mono); font-style: normal; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
@@ -315,9 +320,8 @@ const media: Media[] = item.gallery;
   .case .story :global(.img-flush img) { display: block; border-radius: 0; }
   .case .story :global(.img-grid img) { border: 1px solid var(--line); }
   .case .story :global(.img-grid.two) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .case .story > :global(.img-tall) { max-width: 520px; }
-  .case .story > :global(table) { display: block; overflow-x: auto; width: 100%; border-collapse: collapse; margin: 8px 0 32px; font-size: 15px; line-height: 1.45; }
-  .case .story :global(tbody), .case .story :global(thead) { width: 100%; }
+  .case .story > :global(table) { display: table; width: 100%; border-collapse: collapse; margin: 8px 0 32px; font-size: 15px; line-height: 1.45; }
+  @media (max-width: 760px) { .case .story > :global(table) { display: block; overflow-x: auto; } }
   .case .story :global(:is(th, td)) { text-align: left; vertical-align: top; padding: 12px 16px 12px 0; border-bottom: 1px solid var(--line); min-width: 140px; }
   .case .story :global(th) { color: var(--fg); font-weight: 600; }
   .case .story :global(code) { font-size: 0.9em; background: var(--surface); padding: 1px 5px; border-radius: 4px; }
@@ -334,6 +338,7 @@ const media: Media[] = item.gallery;
   .case .story :global(.compare:focus-within) { outline: 2px solid var(--accent); outline-offset: 3px; }
   @media (max-width: 960px) {
     .case .body { grid-template-columns: minmax(0, 1fr); }
+    .detail.case { max-width: var(--column); }
     .toc { display: none; }
   }
 
