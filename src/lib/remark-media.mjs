@@ -18,6 +18,7 @@ export default function remarkMedia() {
         const t = k.type === 'paragraph' && k.children?.length === 1 && k.children[0].type === 'text' ? k.children[0].value.trim() : '';
         if (t === ':::grid') out.push({ type: 'html', value: '<div class="img-grid">' });
         else if (t === ':::grid2') out.push({ type: 'html', value: '<div class="img-grid two">' });
+        else if (t === ':::flush') out.push({ type: 'html', value: '<div class="img-flush">' });
         else if (t === ':::tall') out.push({ type: 'html', value: '<div class="img-tall">' });
         else if (t === ':::compare') out.push({ type: 'html', value: '<div class="compare">' });
         else if (t === ':::') out.push({ type: 'html', value: '</div>' });

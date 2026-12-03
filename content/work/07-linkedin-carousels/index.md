@@ -12,40 +12,51 @@ hideCover: true
 order: 7
 note: "Thirty different people would post this, so the badge, type and wavy texture had to hold it together."
 bg: "#111111"
-study:
-  product:
-    name: "30 Women 30 Stories"
-    description: "A grassroots LinkedIn campaign in which contributors each share a carousel post spotlighting a woman in STEM from their own network."
-  details:
-    - { value: "LinkedIn carousels", label: "surface" }
-    - { value: "Designer", label: "role" }
-    - { value: "Individual designer", label: "team" }
-    - { value: "Campaign identity · Typography · Template system", label: "scope" }
-  problem:
-    subtitle: "30 Posts, One Movement"
-    body: "The identity had to be bold enough to stop a scroll, and cohesive enough that 30 posts by 30 different people still read as one unified movement."
-  solution:
-    subtitle: "A Loud, Warm System"
-    body: "An unapologetic palette of acid yellow-green, hot pink, black and white shifts colour from slide to slide. Wavy, organic backgrounds push back on the hard edges STEM is usually shown with. A scalloped, flower-like badge appears in the logo, the day counter, the icons and the watermark, so the series is recognisable before a word is read. Heavy blackletter (TAN Nimbus) gives gravitas and a rounded retro serif (TAN Kindred) keeps it warm. The carousel runs profile, about me, what I’m working on, recent wins, quote, connect, like a mini magazine feature."
-  result:
-    subtitle: "A Template to Be Proud Of"
-    body: "A template contributors were proud to post, which made the women being featured feel celebrated."
-  impact:
-    - { value: "30", label: "Posts by 30 contributors" }
-    - { value: "1 movement", label: "One badge, one font system, one texture" }
-    - { value: "6 slides", label: "A magazine-style story structure" }
+facts:
+  - { label: "Year", value: "2026" }
+  - { label: "Role", value: "Designer" }
+  - { label: "Platform", value: "LinkedIn carousels" }
+  - { label: "Team", value: "Individual designer" }
+  - { label: "Scope", value: "Campaign identity, typography, template system" }
+  - { label: "Tools", value: "Illustrator" }
 ---
 
-![](01.png)
+30 Women 30 Stories is a grassroots LinkedIn campaign where contributors each share a carousel post spotlighting a woman in STEM from their own network.
 
-![](02.png)
+## Problem / 30 posts, one movement
 
-![](03.png)
+My job was to create a visual identity bold enough to stop a scroll, and cohesive enough that 30 different posts, by 30 different people, still felt like one unified movement. The energy had to be loud.
 
-![](04.png)
+![30 Women 30 Stories, slide 1](01.png)
 
-![](05.png)
+## Solution / A loud, warm system
 
-![](06.png)
+The palette of acid yellow-green, hot pink and crisp black and white is unapologetic and warm. It says these women are brilliant, they take up space and they don’t need to tone it down. Colours shift across slides, from yellow to orange to pink to lime, giving each card its own personality.
 
-![](07.png)
+![30 Women 30 Stories, slide 2](02.png)
+
+The wavy, organic backgrounds were a deliberate choice over grids or clean geometry. Those rippling lines suggest growing and evolving. STEM is often drawn with hard edges and sharp angles; the curves push back, bringing softness and energy.
+
+![30 Women 30 Stories, slide 3](03.png)
+
+The scalloped, flower-like badge became the heartbeat of the system, appearing in the logo, the day counter, the icons and the watermark. It’s retro without being nostalgic, playful without being childish, and recognisable mid-scroll before you’ve read a word.
+
+![30 Women 30 Stories, slide 4](04.png)
+
+For type, I paired a blackletter-influenced display face (TAN Nimbus) for “WOMEN” with a rounded retro serif (TAN Kindred) for numerals and body copy. The blackletter nods to history and gravitas, because these stories matter, while the rounded serif keeps things warm. Serious subject, joyful delivery.
+
+![30 Women 30 Stories, slide 5](05.png)
+
+The carousel itself (profile, about me, what I’m working on, recent wins, quote, connect) was designed to feel like a mini magazine feature, not a LinkedIn form. Each slide has its own colour and purpose, while the badge, fonts and wavy texture hold it together across every contributor’s feed.
+
+![30 Women 30 Stories, slide 6](06.png)
+
+![30 Women 30 Stories, slide 7](07.png)
+
+## Result / A template to be proud of
+
+The goal was a template contributors would be proud to post, something that made the women being featured feel celebrated.
+
+- **30.** Posts by 30 contributors.
+- **1 movement.** One badge, one font system, one texture.
+- **6 slides.** A magazine-style story structure.

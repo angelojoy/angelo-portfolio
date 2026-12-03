@@ -30,18 +30,6 @@ const site = defineCollection({
   }),
 });
 
-// Case-study cards: Product, Details, Problem / Solution / Result, Impact.
-// Add a `study:` block to a project's index.md to show them; projects without one render as before.
-const chapter = z.object({ subtitle: z.string(), body: z.string() });
-const study = z.object({
-  product: z.object({ name: z.string(), description: z.string() }),
-  details: z.array(z.object({ value: z.string(), label: z.string() })).default([]),
-  problem: chapter,
-  solution: chapter,
-  result: chapter,
-  impact: z.array(z.object({ value: z.string(), label: z.string() })).max(3).default([]),
-});
-
 const entry = z.object({
   title: z.string(),
   summary: z.string(),
@@ -58,7 +46,6 @@ const entry = z.object({
   captions: z.record(z.string()).default({}),
   link: z.object({ label: z.string(), url: z.string() }).nullish(),
   embed: z.union([z.string(), z.array(z.string())]).nullish(),
-  study: study.nullish(),
   // Long case study: a facts row, numbered sections with a side index. Write sections as "## Label / Headline".
   facts: z.array(z.object({ label: z.string(), value: z.string() })).default([]),
   // background colour for the case study page, e.g. "#008765"
