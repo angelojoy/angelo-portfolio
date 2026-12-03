@@ -1,21 +1,29 @@
 ---
 import { getImage } from 'astro:assets';
 import Card from './Card.astro';
-import { getSite, type Item } from '../lib/content';
+import { type Item } from '../lib/content';
 interface Props { work: Item[] }
 const { work } = Astro.props;
-const site = await getSite();
 const previews = await Promise.all(
   work.map((w) => (w.cover?.kind === 'image' ? getImage({ src: w.cover.image, width: 480, format: 'webp' }).then((r) => r.src) : ''))
 );
-const used = Object.entries(site.data.disciplines).filter(([k]) => work.some((w) => w.data.disciplines.includes(k)));
+// each filter covers one or more of the discipline keys used by projects
+const filters = [
+  { label: 'All', keys: '' },
+  { label: 'Product', keys: 'digital' },
+  { label: 'Visual', keys: 'graphic motion video' },
+];
 ---
 
 <section class="work" aria-label="Work">
   <div class="bar">
-    <h2 class="label"><span class="heading">All</span> <span class="count">({String(work.length).padStart(2, '0')})</span></h2>
-    <div class="chips" role="group" aria-label="Filter by discipline">
-      {used.map(([k, v]) => <button type="button" class="chip" data-filter={k} aria-pressed="false">{v}</button>)}
+    <h2 class="visually-hidden">Work</h2>
+    <div class="chips" role="group" aria-label="Filter work">
+      {filters.map((f) => (
+        <button type="button" class="chip" data-filter={f.keys} aria-pressed={f.keys ? 'false' : 'true'}>
+          {f.label}{!f.keys && <span class="count"> ({String(work.length).padStart(2, '0')})</span>}
+        </button>
+      ))}
     </div>
     <div class="layout" role="group" aria-label="Layout">
       <button type="button" data-layout="grid" aria-pressed="true" title="Grid"><svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><rect width="6" height="6"/><rect x="8" width="6" height="6"/><rect y="8" width="6" height="6"/><rect x="8" y="8" width="6" height="6"/></svg><span class="visually-hidden">Grid</span></button>
@@ -58,8 +66,7 @@ const used = Object.entries(site.data.disciplines).filter(([k]) => work.some((w)
   @media (prefers-reduced-motion: reduce) { .grid :global(.card.reveal), .list li.reveal { animation: none; } }
   .bar { display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; margin-bottom: var(--space-3); }
   .count { color: var(--faint); }
-  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-right: auto; }
-  .chips { gap: 6px 20px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-right: auto; }
   /* same treatment as the header nav links: plain text, underline only on hover / selected */
   .chip { position: relative; font-size: 14px; padding: 0; color: var(--fg); }
   .chip::after { content: ''; position: absolute; left: 0; right: 0; bottom: -3px; height: 1px; background: var(--hover); box-shadow: 0 0 8px var(--accent-glow); transform: scaleX(0); transform-origin: right; transition: transform var(--dur-2) var(--ease); }

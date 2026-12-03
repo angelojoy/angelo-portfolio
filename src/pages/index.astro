@@ -37,7 +37,7 @@ const experiments = await getItems('experiments');
   }
   document.addEventListener('astro:after-swap', restoreLayout);
 
-  // Discipline chips filter the work. Clicking the active chip again goes back to All.
+  // Filter chips. Each lists the discipline keys it covers (All lists none); clicking the active one again goes back to All.
   function init() {
     const home = document.querySelector('.home');
     if (!home) return;
@@ -45,23 +45,20 @@ const experiments = await getItems('experiments');
     const items = [...home.querySelectorAll<HTMLElement>('.grid .card, .list .lrow')].map((el) => ({
       el: el.classList.contains('lrow') ? (el.parentElement as HTMLElement) : el,
       keys: (el.dataset.disc || '').split(' ').filter(Boolean),
-      card: el.classList.contains('card'),
     }));
     const chips = [...home.querySelectorAll<HTMLButtonElement>('.chip')];
-    const count = home.querySelector<HTMLElement>('.work .count');
     let active = '';
 
     function filter(key: string) {
       active = key && active !== key ? key : '';
       chips.forEach((c) => c.setAttribute('aria-pressed', String((c.dataset.filter || '') === active)));
+      const wanted = active.split(' ');
       const shown = items.filter(({ el, keys }) => {
         el.classList.remove('reveal');
-        return !(el.hidden = !!active && !keys.includes(active));
+        return !(el.hidden = !!active && !keys.some((k) => wanted.includes(k)));
       });
       void (home as HTMLElement).offsetWidth; // restart the fade
       shown.forEach(({ el }) => el.classList.add('reveal'));
-      const n = shown.filter((i) => i.card).length;
-      if (count) count.textContent = `(${String(n).padStart(2, '0')})`;
       document.dispatchEvent(new CustomEvent('view-change', { detail: { filter: true } }));
     }
 

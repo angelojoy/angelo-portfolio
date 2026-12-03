@@ -10,6 +10,10 @@ const lines = site.data.intro.map((s) => s.text);
     {lines.map((line) => <span class="line" aria-hidden="true"><span class="inner">{line}</span></span>)}
   </h1>
   <img class="object" src="/hero-glasses.png" width="953" height="286" alt="Liquid chrome smart glasses" fetchpriority="high" />
+  <button type="button" class="cue">
+    Scroll down
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v10M3.5 8.5L8 13l4.5-4.5"/></svg>
+  </button>
 </section>
 
 <style>
@@ -37,10 +41,43 @@ const lines = site.data.intro.map((s) => s.text);
     position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; margin-inline: auto;
     width: var(--gw); pointer-events: none;
   }
-  @media (max-width: 720px) { .hero { --gw: 120vw; } }
+  /* tells visitors there is work below; fades away once they start scrolling */
+  .cue {
+    position: absolute; z-index: 3; right: var(--gutter); bottom: var(--space-3);
+    display: inline-flex; align-items: center; gap: 8px; padding: 8px 0; font-size: 14px; color: var(--fg);
+    transition: opacity var(--dur-2), visibility var(--dur-2);
+  }
+  .cue svg { animation: nudge 1.8s ease-in-out infinite; }
+  .cue.gone { opacity: 0; visibility: hidden; }
+  @keyframes nudge { 50% { transform: translateY(5px); } }
+  @media (prefers-reduced-motion: reduce) { .cue svg { animation: none; } }
+  @media (max-width: 720px) {
+    /* the glasses span the full width on phones, so they lift to leave room for a centred cue underneath */
+    .hero { --gw: 120vw; padding-bottom: calc(var(--gh) * 0.9 + 56px); }
+    .object { bottom: 56px; }
+    .cue { right: auto; left: 50%; translate: -50% 0; bottom: 8px; white-space: nowrap; }
+  }
 </style>
 
 <script>
+  document.addEventListener('astro:page-load', () => {
+    const cue = document.querySelector<HTMLButtonElement>('.hero .cue');
+    if (!cue) return;
+    const ac = new AbortController();
+    const update = () => cue.classList.toggle('gone', scrollY > 40);
+    addEventListener('scroll', update, { passive: true, signal: ac.signal });
+    document.addEventListener('astro:before-swap', () => ac.abort(), { once: true });
+    // no #hash link here: the header uses the hash to switch between Index and Spatial
+    cue.addEventListener('click', () => {
+      const work = document.querySelector('.home .work');
+      if (!work) return;
+      const header = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-h')) || 0;
+      const top = work.getBoundingClientRect().top + scrollY - header - 16;
+      scrollTo({ top, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    }, { signal: ac.signal });
+    update();
+  });
+
   // Lines rise in one after another, then the glasses float up. Plays on a full page load only.
   document.addEventListener('astro:page-load', () => {
     const root = document.documentElement;
