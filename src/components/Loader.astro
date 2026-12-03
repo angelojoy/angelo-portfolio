@@ -13,7 +13,6 @@ const frames = await Promise.all(
 ---
 
 <div class="loader" aria-hidden="true">
-  <div class="loader__curtain"></div>
   <span class="loader__word loader__word--left">{first}</span>
   <span class="loader__word loader__word--right">{others.join(' ')}</span>
   <div class="loader__frame">
@@ -26,9 +25,9 @@ const frames = await Promise.all(
   .loader { display: none; }
   html.has-loader { overflow: hidden; }
   html.has-loader .loader {
-    position: fixed; inset: 0; z-index: 200; display: block; overflow: hidden; color: var(--fg);
+    position: fixed; inset: 0; z-index: 200; display: block; overflow: hidden;
+    background: var(--bg); color: var(--fg);
   }
-  .loader__curtain { position: absolute; inset: 0; background: var(--bg); }
   .loader__word {
     position: absolute; top: 50%; translate: 0 -50%; white-space: nowrap; opacity: 0;
     font: 500 clamp(24px, 4.4vw, 60px)/1.4 var(--display); letter-spacing: -0.015em;
@@ -49,8 +48,9 @@ const frames = await Promise.all(
   const loader = document.querySelector<HTMLElement>('.loader');
 
   // Timeline (ms): name rises → it parts around a small frame → covers flick through while the count
-  // runs to 100 → the frame opens into a window that grows until the page underneath fills the screen.
-  const ENTER = 550, OPEN = 450, FLASH = 170, EXPAND = 900;
+  // runs to 100 → the frame closes and the name rejoins → the name leaves, and only then does the page
+  // arrive. The curtain is the page's own colour, so the hero never shows through half-cut.
+  const ENTER = 550, OPEN = 450, FLASH = 170, CLOSE = 500, LEAVE = 350, FADE = 300;
   const OUT = 'cubic-bezier(0.2, 0.7, 0.1, 1)';
   const IN_OUT = 'cubic-bezier(0.76, 0, 0.24, 1)';
   const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
@@ -68,7 +68,6 @@ const frames = await Promise.all(
     const left = el.querySelector<HTMLElement>('.loader__word--left')!;
     const right = el.querySelector<HTMLElement>('.loader__word--right')!;
     const frame = el.querySelector<HTMLElement>('.loader__frame')!;
-    const curtain = el.querySelector<HTMLElement>('.loader__curtain')!;
     const count = el.querySelector<HTMLElement>('.loader__count')!;
     const imgs = [...frame.querySelectorAll('img')];
     const loading = imgs.map((img) => { img.src = img.dataset.src!; return img.decode().catch(() => {}); });
@@ -87,10 +86,12 @@ const frames = await Promise.all(
 
     if (ready.length) {
       const w = Math.min(340, Math.max(96, innerWidth * 0.22)), h = w * 0.72;
-      const small = { width: `${w}px`, height: `${h}px` };
+      const small = { width: `${w}px`, height: `${h}px`, transform: 'none' };
+      // closed, the frame sits in the space between the two words, so neither ever slides under it
+      const shut = { width: '0px', height: `${h}px`, transform: x(shift) };
       const apart = w / 2 + parseFloat(getComputedStyle(left).fontSize) * 0.28; // a little air beside the frame
       ready[0].classList.add('on');
-      to(frame, [{ width: '0px', height: `${h}px` }, small], OPEN);
+      to(frame, [shut, small], OPEN);
       to(left, [{ transform: x(shift) }, { transform: x(-apart) }], OPEN);
       to(right, [{ transform: x(shift) }, { transform: x(apart) }], OPEN);
       to(count, [{ opacity: 0 }, { opacity: 1 }], OPEN, OUT);
@@ -110,27 +111,17 @@ const frames = await Promise.all(
       count.textContent = '100';
       await sleep(FLASH);
 
-      // a rectangular hole in the curtain, the same size as the frame, centred on the screen
-      const hole = (hw: number, hh: number) => {
-        const l = `calc(50% - ${hw / 2}px)`, r = `calc(50% + ${hw / 2}px)`;
-        const t = `calc(50% - ${hh / 2}px)`, b = `calc(50% + ${hh / 2}px)`;
-        return `polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, ${l} ${t}, ${r} ${t}, ${r} ${b}, ${l} ${b}, ${l} ${t})`;
-      };
-      const full = { width: el.clientWidth + 2, height: el.clientHeight + 2 };
-
-      lift();
-      to(left, [{ opacity: 1, transform: x(-apart) }, { opacity: 0, transform: x(-innerWidth / 3) }], EXPAND);
-      to(right, [{ opacity: 1, transform: x(apart) }, { opacity: 0, transform: x(innerWidth / 3) }], EXPAND);
-      to(count, [{ opacity: 1 }, { opacity: 0 }], EXPAND / 3);
-      // the last cover grows with the window and dissolves early, so what arrives is the page itself
-      to(frame, [small, { width: `${full.width}px`, height: `${full.height}px` }], EXPAND);
-      to(frame, [{ opacity: 1 }, { opacity: 0 }], EXPAND * 0.5, 'ease-out');
-      await to(curtain, [{ clipPath: hole(w, h) }, { clipPath: hole(full.width, full.height) }], EXPAND).finished;
-    } else {
-      // no covers arrived in time: simply fade to the page
-      lift();
-      await to(el, [{ opacity: 1 }, { opacity: 0 }], 500, OUT).finished;
+      to(count, [{ opacity: 1 }, { opacity: 0 }], LEAVE);
+      to(frame, [small, shut], CLOSE);
+      to(left, [{ transform: x(-apart) }, { transform: x(shift) }], CLOSE);
+      await to(right, [{ transform: x(apart) }, { transform: x(shift) }], CLOSE).finished;
+      await sleep(150);
     }
+
+    await Promise.all([left, right].map((word) =>
+      to(word, [{ opacity: 1, transform: x(shift) }, { opacity: 0, transform: x(shift, '-0.35em') }], LEAVE).finished));
+    lift();
+    await to(el, [{ opacity: 1 }, { opacity: 0 }], FADE, OUT).finished;
     done();
   }
 
