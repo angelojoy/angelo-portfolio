@@ -16,6 +16,8 @@ const sections = isCase
   ? headings.filter((h) => h.depth === 2).map((h) => ({ id: h.slug, label: h.slug.replace(/-/g, ' ') }))
   : [];
 
+const backText = backHref === '/#index' ? 'Back to work' : backLabel;
+
 const meta = isCase
   ? []
   : ([
@@ -35,6 +37,19 @@ const media: Media[] = item.gallery;
 
 <article class:list={['detail', { case: isCase }]} data-gap={d.gap}>
   <a href={backHref} class="back label"><span aria-hidden="true">←</span> {backLabel}</a>
+
+  {isCase && (
+    <div class="rail">
+      <div class="rail-in">
+        <a href={backHref} class="float on rail-back">{backText}</a>
+        {sections.length > 0 && (
+          <nav class="toc" aria-label="Sections">
+            <ol>{sections.map((s) => <li><a href={`#${s.id}`} class="label">{s.label}</a></li>)}</ol>
+          </nav>
+        )}
+      </div>
+    </div>
+  )}
 
   <header class="head">
     <p class="label kicker">{item.number} · {disc.join(' · ')}</p>
@@ -68,11 +83,6 @@ const media: Media[] = item.gallery;
   )}
 
   <div class="body">
-    {sections.length > 0 && (
-      <nav class="toc" aria-label="Sections">
-        <ol>{sections.map((s) => <li><a href={`#${s.id}`} class="label">{s.label}</a></li>)}</ol>
-      </nav>
-    )}
     <div class="story">
       <Content />
       {d.link && <p><a href={d.link.url} class="ext" target="_blank" rel="noopener">{d.link.label} <span aria-hidden="true">↗</span></a></p>}
@@ -106,7 +116,7 @@ const media: Media[] = item.gallery;
 
   {/* Floats over the foot of the screen while reading, then settles just above the pager */}
   <div class="dock">
-    <a href={backHref} class="float dock-back">{backHref === '/#index' ? 'Back to work' : backLabel}</a>
+    <a href={backHref} class="float dock-back">{backText}</a>
     <button type="button" class="float dock-top" aria-label="Back to top">
       <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 19V5M5.500 11.500 12 5l6.500 6.500" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
     </button>
@@ -181,7 +191,7 @@ const media: Media[] = item.gallery;
   // Back to the index: when the entry just before this one is the home page, step back through history
   // (same transition and restored scroll as the browser's own Back); otherwise navigate there normally.
   document.addEventListener('click', (e) => {
-    const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('.detail .back, .detail .dock-back');
+    const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('.detail .back, .detail .dock-back, .detail .rail-back');
     if (!a || e.metaKey || e.ctrlKey || e.shiftKey || a.getAttribute('href') !== '/#index') return;
     try {
       const i = history.state?.index;
@@ -275,34 +285,49 @@ const media: Media[] = item.gallery;
   }
 
   /* ── Long case study ── */
-  /* One reading column: title, facts, cover, copy, media and pager share its two edges.
-     The section index and the way back live in the margin to its left. */
-  .detail.case { --side: 160px; --gap: 64px; --column: 880px; max-width: calc(var(--side) + var(--gap) + var(--column)); }
-  .case > :is(.head, .hero, .body > .story, .pager) { min-width: 0; }
-  @media (min-width: 961px) { .case > :is(.head, .hero, .pager) { margin-left: calc(var(--side) + var(--gap)); } }
-  .case .title { font-size: clamp(40px, 4.8vw, 68px); }
-  .case .hero { aspect-ratio: auto; border: 1px solid var(--line); border-radius: 4px; }
+  /* One wide reading column: title, facts, cover, copy, media and pager share its two edges.
+     The way back and the section index sit in a rail at the left edge of the screen. */
+  .detail.case { --side: 160px; --gap: 48px; --column: 960px; position: relative; max-width: none; padding-top: 16px; }
+  .case > :is(.head, .hero, .body, .pager) { min-width: 0; width: 100%; max-width: var(--column); margin-inline: auto; }
+  .case .head { padding: 24px 0 32px; }
+  .case .title { font-size: clamp(34px, 3.6vw, 52px); line-height: 1.05; }
+  .case .lede { margin-top: 12px; font-size: 18px; }
+  .case .hero { aspect-ratio: auto; margin-block: 0 40px; border: 1px solid var(--line); border-radius: 4px; }
   .case .hero :global(img) { height: auto; }
-  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 20px 24px; margin: 40px 0 0; padding-top: 24px; border-top: 1px solid var(--line); }
+  .rail { display: none; }
+  @media (min-width: 961px) {
+    .detail.case { padding-top: 24px; }
+    .case > :is(.head, .hero, .body, .pager) { max-width: min(var(--column), 100% - var(--side) - var(--gap)); margin-inline: calc(var(--side) + var(--gap)) 0; }
+    .case .head { padding-top: 8px; }
+    .case > .back, .case .dock-back { display: none; }
+    .rail { display: block; position: absolute; top: 24px; bottom: 0; left: 0; width: var(--side); }
+    .rail-in { position: sticky; top: calc(var(--header-h) + 16px); display: grid; justify-items: start; gap: 56px; }
+    .float.rail-back { padding: 0 20px; font-size: 14px; font-weight: 500; white-space: nowrap; box-shadow: none; }
+  }
+  /* wide screens: the column is centred on the page and the rail keeps to the margin */
+  @media (min-width: 1240px) {
+    .case > :is(.head, .hero, .body, .pager) { max-width: min(var(--column), 100% - 2 * (var(--side) + var(--gap))); margin-inline: auto; }
+  }
+  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px 24px; margin: 24px 0 0; padding-top: 20px; border-top: 1px solid var(--line); }
   @media (min-width: 761px) { .facts { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-  .facts dd { margin: 6px 0 0; font-size: 14px; line-height: 1.4; }
-  .case .body { display: grid; grid-template-columns: var(--side) minmax(0, 1fr); gap: var(--gap); }
-  .toc ol { list-style: none; margin: 0; padding: 0; position: sticky; top: calc(var(--header-h) + 40px); display: grid; gap: 14px; counter-reset: toc; }
+  .facts dd { margin: 4px 0 0; font-size: 14px; line-height: 1.4; }
+  .toc ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; counter-reset: toc; }
   .toc li { counter-increment: toc; display: flex; gap: 10px; align-items: baseline; }
   .toc li::before { content: counter(toc, decimal-leading-zero); font-size: 11px; color: var(--faint); }
   .toc a { padding-bottom: 2px; border-bottom: 1px solid transparent; transition: color var(--dur-1), border-color var(--dur-1); }
   .toc a:hover, .toc a[aria-current] { color: var(--fg); }
   .toc a[aria-current] { border-bottom-color: var(--fg); }
-  .case .story { counter-reset: sec; }
+  .case .story { counter-reset: sec; font-size: 16px; line-height: 1.7; }
   .case .story :global(:is(p, li, blockquote)) { text-wrap: wrap; }
   /* key points sit in a tinted panel as wide as the copy */
   .case .story > :global(ul) { margin: 24px 0 32px; padding: 24px 28px 24px 46px; background: var(--surface); border-radius: 12px; }
   .case .story > :global(ul li + li) { margin-top: 8px; }
-  .case .story > :global(h2) { counter-increment: sec; display: grid; gap: 12px; margin: clamp(56px, 9vh, 104px) 0 20px; padding-top: 32px; border-top: 1px solid var(--line); scroll-margin-top: calc(var(--header-h) + 16px); text-transform: none; letter-spacing: normal; }
-  .case .story > :global(h2:first-of-type) { margin-top: 32px; }
+  .case .story > :global(h2) { counter-increment: sec; display: grid; gap: 10px; margin: 72px 0 16px; scroll-margin-top: calc(var(--header-h) + 16px); text-transform: none; letter-spacing: normal; }
+  .case .story > :global(h2:first-of-type) { margin-top: 48px; }
+  .case .story > :global(:first-child) { margin-top: 0; }
   .case .story :global(.sec-label) { font: 400 12px/1.4 var(--mono); font-style: normal; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
   .case .story :global(.sec-label)::before { content: counter(sec, decimal-leading-zero) '  '; white-space: pre; }
-  .case .story :global(.sec-title) { font: 500 clamp(28px, 3.4vw, 40px)/1.1 var(--display); font-style: normal; letter-spacing: -0.02em; color: var(--fg); text-wrap: balance; }
+  .case .story :global(.sec-title) { font: 500 clamp(26px, 2.4vw, 34px)/1.15 var(--display); font-style: normal; letter-spacing: -0.02em; color: var(--fg); text-wrap: balance; }
   .case .story > :global(h3) { margin: 2.2em 0 0.7em; font: 500 22px/1.25 var(--display); letter-spacing: -0.01em; text-transform: none; color: var(--fg); }
   .case .story :global(strong) { color: var(--fg); font-weight: 600; }
   .case .story > :global(ol) { list-style: none; padding: 0; counter-reset: step; }
@@ -337,9 +362,8 @@ const media: Media[] = item.gallery;
   .case .story :global(.compare input) { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
   .case .story :global(.compare:focus-within) { outline: 2px solid var(--accent); outline-offset: 3px; }
   @media (max-width: 960px) {
-    .case .body { grid-template-columns: minmax(0, 1fr); }
-    .detail.case { max-width: var(--column); }
-    .toc { display: none; }
+    .case .story > :global(h2) { margin-top: 56px; }
+    .case .story > :global(h2:first-of-type) { margin-top: 32px; }
   }
 
   .gallery { display: grid; gap: clamp(12px, 1.5vw, 24px); }
@@ -361,6 +385,7 @@ const media: Media[] = item.gallery;
   @media (prefers-reduced-motion: reduce) { .float { translate: 0 0; transition: none; } }
 
   .pager { display: grid; grid-template-columns: 1fr 1fr; align-items: end; gap: 24px; margin-top: clamp(56px, 10vh, 120px); padding-top: 24px; border-top: 1px solid var(--line); }
+  .case .pager { margin-top: 72px; }
   .pg { display: flex; flex-direction: column; gap: 8px; }
   .next { text-align: right; align-items: flex-end; }
   .pt { text-wrap: balance; line-height: 1.1; font-size: clamp(18px, 2vw, 26px); letter-spacing: -0.02em; font-family: var(--display); font-weight: 500; color: var(--muted); transition: color var(--dur-1); }
