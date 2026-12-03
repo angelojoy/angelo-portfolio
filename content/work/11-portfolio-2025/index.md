@@ -11,25 +11,24 @@ order: 10
 hideCover: true
 gap: tight
 note: "I wanted the year to read as a story, so oversized type sets the pace and the projects follow."
-study:
-  product:
-    name: "Portfolio 2025"
-    description: "A personal presentation of 2025 graphic work, blending creativity, innovation and visual storytelling."
-  details:
-    - { value: "Presentation portfolio", label: "surface" }
-    - { value: "Designer", label: "role" }
-    - { value: "Individual designer", label: "team" }
-    - { value: "Layout · Illustration · Typography", label: "scope" }
-  problem:
-    subtitle: "A Story, Not a Folder"
-    body: "A collection of varied projects needed to read as one story, not a folder of files."
-  solution:
-    subtitle: "Loud Type, Quiet Story"
-    body: "I used oversized condensed display type, a purple and yellow palette, 3D shapes and my own illustration, then sequenced the work as a creative journey."
-  result:
-    subtitle: "A Cohesive Showcase"
-    body: "A single presentation that shows the range of the year’s work with one consistent voice."
+facts:
+  - { label: "Year", value: "2025" }
+  - { label: "Role", value: "Designer" }
+  - { label: "Platform", value: "Presentation portfolio" }
+  - { label: "Team", value: "Individual designer" }
+  - { label: "Scope", value: "Layout, illustration, typography" }
+  - { label: "Tools", value: "Illustrator, Photoshop, InDesign" }
 ---
+
+A personal presentation of 2025 graphic work, blending creativity, innovation and visual storytelling.
+
+## Problem / A Story, Not a Folder
+
+A collection of varied projects needed to read as one story, not a folder of files.
+
+## Solution / Loud Type, Quiet Story
+
+I used oversized condensed display type, a purple and yellow palette, 3D shapes and my own illustration, then sequenced the work as a creative journey.
 
 ![](01.gif)
 
@@ -130,3 +129,7 @@ study:
 :::
 
 ![](45.png)
+
+## Result / A Cohesive Showcase
+
+A single presentation that shows the range of the year’s work with one consistent voice.

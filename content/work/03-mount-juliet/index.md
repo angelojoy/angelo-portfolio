@@ -11,34 +11,51 @@ cover: cover.jpg
 order: 3
 note: "Fifteen campaigns in a week only works as a system: one layout logic carried across three ratios."
 bg: "#373A36"
-study:
-  product:
-    name: "Mount Juliet"
-    description: "Seasonal Meta advertising campaigns for a 5-star heritage resort in County Kilkenny, designed to drive audience engagement and bookings with an elevated, timeless look."
-  details:
-    - { value: "Paid social, Meta", label: "surface" }
-    - { value: "Digital Designer", label: "role" }
-    - { value: "Individual designer", label: "team" }
-    - { value: "Campaign design · Photo retouching · Template system", label: "scope" }
-  problem:
-    subtitle: "One Brand, Many Audiences"
-    body: "The resort needed to speak to golf enthusiasts, wedding parties and corporate retreat executives, all in a sophisticated style that reflects world-class hospitality. That meant 10 to 15 campaigns across three aspect ratios in one week, within strict rules for logo placement, colour and safe zones."
-  solution:
-    subtitle: "A Template That Scales"
-    body: "I set one repeatable structure: centred copy, the logo at the top, subtle gradients for legibility over varied photography, and a colour-blocked call-to-action panel. In Photoshop I retouched the photography and used Adobe Firefly to expand backgrounds where ratios demanded it, cleaning up by hand. Carousels alternate hero imagery with detail shots for narrative depth, with contrast and colour balanced across each series. A tight feedback loop with the client and social team kept delivery fast."
-  result:
-    subtitle: "Fast, and Engaging"
-    body: "All 10 to 15 campaigns shipped within the week. The creative increased engagement and led to more website visits and bookings, with exact figures still to come. The project also showed how much precise asset versioning and naming matter in high-volume work."
-  impact:
-    - { value: "↑ Engagement", label: "Across the Meta campaigns" }
-    - { value: "↑ Website visits", label: "Qualified click-throughs from the ads" }
-    - { value: "↑ Bookings", label: "Conversions from campaign traffic" }
+facts:
+  - { label: "Year", value: "2026" }
+  - { label: "Role", value: "Digital Designer" }
+  - { label: "Platform", value: "Paid social, Meta" }
+  - { label: "Team", value: "Individual designer" }
+  - { label: "Scope", value: "Campaign design, photo retouching, template system" }
+  - { label: "Tools", value: "Photoshop, Illustrator, Adobe Firefly" }
 ---
+
+Mount Juliet Estate is a 5-star luxury heritage resort set across 500 acres of parkland in County Kilkenny. Home to a historic Georgian Manor House, contemporary country stays at Hunter’s Yard, a Jack Nicklaus Signature Golf Course and the Michelin-starred Lady Helen restaurant, it is part of Marriott’s Autograph Collection.
+
+I designed a targeted Meta advertising campaign around seasonal and thematic promotions to drive engagement and bookings, with an elevated, timeless look that reflects world-class hospitality and heritage.
+
+## Background / The brief
+
+I developed 10 to 15 seasonal Meta campaigns, adapting assets across 9:16, 4:5 and 1:1. Working to a one-week deadline, I was accountable for all visual creative within strict brand rules for logo placement, colour and safe zones.
+
+## Problem / One brand, many audiences
+
+The primary challenge was tailoring the message to very different audiences, including golf enthusiasts, wedding parties and corporate retreat executives, to drive engagement and get the most from ad spend across Meta’s targeted segments.
 
 ![Campaign structure](01.jpg)
 
+## Solution / A template that scales
+
+I set a consistent structure: centred primary text with the logo at the top, subtle gradients to keep copy legible over varied photography and a colour-blocked call-to-action panel on each slide.
+
+In Photoshop, I retouched and optimised the campaign photography. Where aspect ratios demanded it, I used Adobe Firefly to expand backgrounds, then cleaned up by hand with cloning, smoothing and blending to preserve quality.
+
 ![Retouching and expansion](02.jpg)
+
+Every carousel was designed to build emotion and narrative depth by alternating hero imagery with detail shots, with contrast, colour balance and gradient overlays adjusted to unify the series.
 
 ![Carousel campaign](03.png)
 
 ![Campaign set](04.jpg)
+
+## Result / Fast, and engaging
+
+With a robust template system and a tight feedback loop with the client and social team, I delivered all 10 to 15 campaign assets within the week. The creative boosted engagement and drove more qualified click-throughs to the estate’s booking channels.
+
+- **Engagement.** Up across the Meta campaigns.
+- **Website visits.** More qualified click-throughs from the ads.
+- **Bookings.** More conversions from campaign traffic.
+
+## Takeaways / What I learned
+
+Beyond AI-assisted image expansion and templating, this project showed how much precise asset versioning and naming matter when producing high volumes against fast turnarounds.
