@@ -7,14 +7,13 @@ const { name } = Astro.props;
 // the name splits at its first space and project covers flick through the gap
 const [first, ...others] = name.split(' ');
 const covers = (await getItems('work')).flatMap((w) => (w.cover?.kind === 'image' ? [w.cover.image] : [])).slice(0, 6);
-// the second project's cover goes last: it is the frame that grows to fill the screen
-const order = covers.length > 2 ? [covers[0], ...covers.slice(2), covers[1]] : covers;
 const frames = await Promise.all(
-  order.map((src) => getImage({ src, width: Math.min(1600, src.width), format: 'webp', quality: 70 }).then((r) => r.src))
+  covers.map((src) => getImage({ src, width: Math.min(1600, src.width), format: 'webp', quality: 70 }).then((r) => r.src))
 );
 ---
 
 <div class="loader" aria-hidden="true">
+  <div class="loader__curtain"></div>
   <span class="loader__word loader__word--left">{first}</span>
   <span class="loader__word loader__word--right">{others.join(' ')}</span>
   <div class="loader__frame">
@@ -27,9 +26,9 @@ const frames = await Promise.all(
   .loader { display: none; }
   html.has-loader { overflow: hidden; }
   html.has-loader .loader {
-    position: fixed; inset: 0; z-index: 200; display: block; overflow: hidden;
-    background: var(--bg); color: var(--fg);
+    position: fixed; inset: 0; z-index: 200; display: block; overflow: hidden; color: var(--fg);
   }
+  .loader__curtain { position: absolute; inset: 0; background: var(--bg); }
   .loader__word {
     position: absolute; top: 50%; translate: 0 -50%; white-space: nowrap; opacity: 0;
     font: 500 clamp(24px, 4.4vw, 60px)/1.4 var(--display); letter-spacing: -0.015em;
@@ -50,8 +49,8 @@ const frames = await Promise.all(
   const loader = document.querySelector<HTMLElement>('.loader');
 
   // Timeline (ms): name rises → it parts around a small frame → covers flick through while the count
-  // runs to 100 → the last cover fills the screen → the whole curtain lifts off the page.
-  const ENTER = 550, OPEN = 450, FLASH = 170, EXPAND = 750, LIFT = 750;
+  // runs to 100 → the frame opens into a window that grows until the page underneath fills the screen.
+  const ENTER = 550, OPEN = 450, FLASH = 170, EXPAND = 900;
   const OUT = 'cubic-bezier(0.2, 0.7, 0.1, 1)';
   const IN_OUT = 'cubic-bezier(0.76, 0, 0.24, 1)';
   const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
@@ -69,6 +68,7 @@ const frames = await Promise.all(
     const left = el.querySelector<HTMLElement>('.loader__word--left')!;
     const right = el.querySelector<HTMLElement>('.loader__word--right')!;
     const frame = el.querySelector<HTMLElement>('.loader__frame')!;
+    const curtain = el.querySelector<HTMLElement>('.loader__curtain')!;
     const count = el.querySelector<HTMLElement>('.loader__count')!;
     const imgs = [...frame.querySelectorAll('img')];
     const loading = imgs.map((img) => { img.src = img.dataset.src!; return img.decode().catch(() => {}); });
@@ -110,17 +110,27 @@ const frames = await Promise.all(
       count.textContent = '100';
       await sleep(FLASH);
 
+      // a rectangular hole in the curtain, the same size as the frame, centred on the screen
+      const hole = (hw: number, hh: number) => {
+        const l = `calc(50% - ${hw / 2}px)`, r = `calc(50% + ${hw / 2}px)`;
+        const t = `calc(50% - ${hh / 2}px)`, b = `calc(50% + ${hh / 2}px)`;
+        return `polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, ${l} ${t}, ${r} ${t}, ${r} ${b}, ${l} ${b}, ${l} ${t})`;
+      };
+      const full = { width: el.clientWidth + 2, height: el.clientHeight + 2 };
+
+      lift();
       to(left, [{ opacity: 1, transform: x(-apart) }, { opacity: 0, transform: x(-innerWidth / 3) }], EXPAND);
       to(right, [{ opacity: 1, transform: x(apart) }, { opacity: 0, transform: x(innerWidth / 3) }], EXPAND);
       to(count, [{ opacity: 1 }, { opacity: 0 }], EXPAND / 3);
-      await to(frame, [small, { width: `${el.clientWidth}px`, height: `${el.clientHeight}px` }], EXPAND).finished;
-      frame.style.cssText = 'width: 100%; height: 100%';
-      frame.getAnimations().forEach((a) => a.cancel()); // keeps filling the screen if the window resizes
-      await sleep(150);
+      // the last cover grows with the window and dissolves early, so what arrives is the page itself
+      to(frame, [small, { width: `${full.width}px`, height: `${full.height}px` }], EXPAND);
+      to(frame, [{ opacity: 1 }, { opacity: 0 }], EXPAND * 0.5, 'ease-out');
+      await to(curtain, [{ clipPath: hole(w, h) }, { clipPath: hole(full.width, full.height) }], EXPAND).finished;
+    } else {
+      // no covers arrived in time: simply fade to the page
+      lift();
+      await to(el, [{ opacity: 1 }, { opacity: 0 }], 500, OUT).finished;
     }
-
-    lift();
-    await to(el, [{ transform: 'none' }, { transform: 'translateY(-100%)' }], LIFT).finished;
     done();
   }
 
