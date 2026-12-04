@@ -6,7 +6,7 @@ type: "UX research · Web · Design system"
 role: End-to-end UX designer (solo)
 tools: [Figma, Miro, Procreate]
 disciplines: [digital]
-cover: cover.png
+cover: cover.jpg
 facts:
   - { label: "Year", value: "2026" }
   - { label: "Role", value: "End-to-end UX designer (solo)" }
@@ -158,6 +158,8 @@ My first hi-fi pass sat on warm grey and felt flat. The eye went to the large te
 
 ## Final screens / From dates to confirmation
 
+![The SkyRay flight results page on a laptop resting on a concrete shelf](laptop-shelf.jpg)
+
 ### Dates and prices
 
 ![Search card with a price calendar showing a price on every day](hifi-calendar.png "A price on every day, so people can pick a cheap date without leaving the search.")
@@ -220,3 +222,5 @@ This was a strong foundation in user-centred design, and I'd push it further tod
 Designing for airlines is a balance between business profitability and user sanity. This project is where I learned to hold that balance with clarity, error prevention and content strategy.
 
 *Flights, prices and airline names are fictional.*
+
+*Laptop mockups by [Shakuro](https://www.figma.com/community/file/1529463070986399521/2-macbook-air-m2-free-mockups-by-shakuro), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), with SkyRay screens added and one scene cropped.*
