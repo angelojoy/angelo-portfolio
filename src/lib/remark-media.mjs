@@ -21,6 +21,8 @@ export default function remarkMedia() {
         else if (t === ':::flush') out.push({ type: 'html', value: '<div class="img-flush">' });
         else if (t === ':::tall') out.push({ type: 'html', value: '<div class="img-tall">' });
         else if (t === ':::compare') out.push({ type: 'html', value: '<div class="compare">' });
+        // ":::live" holds a poster image and a link; Detail.astro turns them into a click-to-load prototype
+        else if (t === ':::live') out.push({ type: 'html', value: '<div class="live">' });
         else if (t === ':::') out.push({ type: 'html', value: '</div>' });
         else out.push(k);
       }

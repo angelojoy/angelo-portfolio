@@ -160,6 +160,18 @@ My first hi-fi pass sat on warm grey and felt flat. The eye went to the large te
 
 ![The SkyRay flight results page on a laptop resting on a concrete shelf](laptop-shelf.jpg)
 
+### Try it yourself
+
+This is the working prototype. Open it, pick **"Try the case-study trip"**, and book Dublin to London. At payment, **"Use test card"** fills in the details. Nothing is real and no money moves.
+
+:::live
+
+![The SkyRay home page with Dublin to London entered in the search card](hifi-home-locations.png)
+
+[Open the live prototype](https://skyray-flight-booking.vercel.app)
+
+:::
+
 ### Dates and prices
 
 ![Search card with a price calendar showing a price on every day](hifi-calendar.png "A price on every day, so people can pick a cheap date without leaving the search.")
