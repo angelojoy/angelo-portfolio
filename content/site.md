@@ -38,7 +38,7 @@ intro:
 # Short headline shown in the Spatial view.
 spatialTitle: 'A creative world shaped by culture, emotion and meaning.'
 
-# Shown on the Info page.
+# Not shown on the site at the moment; kept in case you want them later.
 services:
   - Brand identity
   - Editorial & print
@@ -46,9 +46,6 @@ services:
   - Motion design
   - Video editing
   - AI-assisted image making
-# Client list hidden for now. Uncomment and add real names to show "Selected clients":
-# clients:
-#   - Client name
 ---
 
 <p class="greet">Hi! I'm Angelo Joy.</p>

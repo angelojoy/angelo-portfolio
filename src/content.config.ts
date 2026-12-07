@@ -25,7 +25,6 @@ const site = defineCollection({
       })
     ),
     spatialTitle: z.string(),
-    clients: z.array(z.string()).default([]),
     services: z.array(z.string()).default([]),
   }),
 });
