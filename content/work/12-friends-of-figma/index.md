@@ -4,7 +4,7 @@ summary: "Event design, video and photography for Dublin's Figma community."
 year: 2026
 client: "Friends of Figma Dublin"
 type: "Community · Events · Content"
-role: "Design and content"
+role: "Designer and content creator"
 tools: [Figma]
 disciplines: [graphic, video]
 cover: cover.jpg
@@ -13,7 +13,7 @@ order: 1.5
 facts:
   - { label: "Year", value: "2026" }
   - { label: "Community", value: "Friends of Figma Dublin" }
-  - { label: "Role", value: "Design and content" }
+  - { label: "Role", value: "Designer and content creator" }
   - { label: "Scope", value: "Event design, video, photography" }
 ---
 
@@ -35,16 +35,16 @@ Posters and a speaker card for the Dublin watch party of Figma's Config conferen
 
 ## Video / The night in motion
 
-Two short edits from the watch party, one cut for Instagram and one for LinkedIn.
+One edit from the watch party, shown in different sizes for different channels, such as Instagram and LinkedIn.
 
 <div class="reels">
   <figure>
     <video src="/fof/reel.mp4" poster="/fof/reel.jpg" controls playsinline preload="none"></video>
-    <figcaption>Instagram reel</figcaption>
+    <figcaption>Instagram size</figcaption>
   </figure>
   <figure>
     <video src="/fof/linkedin.mp4" poster="/fof/linkedin.jpg" controls playsinline preload="none"></video>
-    <figcaption>LinkedIn video</figcaption>
+    <figcaption>LinkedIn size</figcaption>
   </figure>
 </div>
 
