@@ -42,6 +42,8 @@ const entry = z.object({
   cover: z.string().nullish(),
   hideCover: z.boolean().default(false),
   gap: z.enum(['default', 'tight', 'none']).default('default'),
+  // images for the home card's hover reel; leave empty to pick them automatically
+  previews: z.array(z.string()).default([]),
   captions: z.record(z.string()).default({}),
   link: z.object({ label: z.string(), url: z.string() }).nullish(),
   embed: z.union([z.string(), z.array(z.string())]).nullish(),

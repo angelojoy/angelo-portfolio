@@ -8,6 +8,8 @@ role: "Designer and content creator"
 tools: [Figma]
 disciplines: [graphic, video]
 cover: cover.jpg
+# the photos shown when someone hovers over the card on the home page
+previews: [config-1.jpg, config-6.jpg, config-5.jpg, workday-1.jpg]
 hideCover: true
 order: 1.5
 facts:
