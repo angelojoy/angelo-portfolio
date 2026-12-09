@@ -7,7 +7,12 @@ const lines = site.data.intro.map((s) => s.text);
 
 <section class="hero" aria-label="About">
   <h1 class="intro" aria-label={lines.join(' ')}>
-    {lines.map((line) => <span class="line" aria-hidden="true"><span class="inner">{line}</span></span>)}
+    {lines.map((line, i) => (
+      <span class="line" aria-hidden="true"><span class="inner">
+        {/* phones also break the first line after its first word, so the type can be bigger */}
+        {i === 0 ? <Fragment>{line.split(' ')[0]} <br class="phone-break" />{line.split(' ').slice(1).join(' ')}</Fragment> : line}
+      </span></span>
+    ))}
   </h1>
   <img class="object" src="/hero-glasses.png" width="953" height="286" alt="Liquid chrome smart glasses" fetchpriority="high" />
   <button type="button" class="cue">
@@ -37,6 +42,7 @@ const lines = site.data.intro.map((s) => s.text);
   /* each line clips for the reveal; pad + pull back so descenders (g, p) stay intact */
   .line { display: block; overflow: hidden; padding-bottom: 0.14em; margin-bottom: -0.14em; }
   .inner { display: inline-block; }
+  .phone-break { display: none; }
   .object {
     position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; margin-inline: auto;
     width: var(--gw); pointer-events: none;
@@ -57,6 +63,8 @@ const lines = site.data.intro.map((s) => s.text);
     .hero { --gw: 120vw; flex-direction: column; justify-content: center; align-items: stretch; padding-bottom: 56px; }
     .object { position: relative; inset: auto; left: 50%; translate: -50% 0; margin: 0; }
     .cue { right: auto; left: 50%; translate: -50% 0; bottom: 8px; white-space: nowrap; }
+    .intro { font-size: min(14.2vw, 12svh); }
+    .phone-break { display: inline; }
   }
 </style>
 
