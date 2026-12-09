@@ -34,7 +34,9 @@ const frames = await Promise.all(
   }
   .loader__word--left { right: calc(50% + 0.13em); }
   .loader__word--right { left: calc(50% + 0.13em); }
-  .loader__frame { position: absolute; z-index: 1; left: 50%; top: 50%; translate: -50% -50%; width: 0; height: 0; overflow: hidden; }
+  /* centred with auto margins: iPhone Safari doesn't update a percentage translate while the width
+     animates, which left the picture sitting to the right, on top of the surname */
+  .loader__frame { position: absolute; z-index: 1; inset: 0; margin: auto; width: 0; height: 0; overflow: hidden; }
   .loader__frame img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; opacity: 0; }
   .loader__frame img.on { opacity: 1; }
   .loader__count {

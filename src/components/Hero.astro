@@ -52,9 +52,10 @@ const lines = site.data.intro.map((s) => s.text);
   @keyframes nudge { 50% { transform: translateY(5px); } }
   @media (prefers-reduced-motion: reduce) { .cue svg { animation: none; } }
   @media (max-width: 720px) {
-    /* the glasses span the full width on phones, so they lift to leave room for a centred cue underneath */
-    .hero { --gw: 120vw; padding-bottom: calc(var(--gh) * 0.9 + 56px); }
-    .object { bottom: 56px; }
+    /* on tall phones, bottom-pinning left a big empty gap above the headline,
+       so the headline and glasses sit together in the middle of the screen instead */
+    .hero { --gw: 120vw; flex-direction: column; justify-content: center; align-items: stretch; padding-bottom: 56px; }
+    .object { position: relative; inset: auto; left: 50%; translate: -50% 0; margin: 0; }
     .cue { right: auto; left: 50%; translate: -50% 0; bottom: 8px; white-space: nowrap; }
   }
 </style>
