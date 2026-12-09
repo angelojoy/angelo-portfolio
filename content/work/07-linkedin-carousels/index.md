@@ -9,7 +9,7 @@ tools: [Illustrator]
 disciplines: [graphic, digital]
 cover: cover.png
 hideCover: true
-order: 7
+order: 10
 note: "Thirty different people would post this, so the badge, type and wavy texture had to hold it together."
 bg: "#111111"
 facts:

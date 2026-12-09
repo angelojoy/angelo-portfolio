@@ -9,7 +9,7 @@ tools: [Figma]
 disciplines: [graphic, video]
 cover: cover.jpg
 hideCover: true
-order: 1.5
+order: 9
 facts:
   - { label: "Year", value: "2026" }
   - { label: "Community", value: "Friends of Figma Dublin" }

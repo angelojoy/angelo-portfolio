@@ -8,7 +8,7 @@ role: "Designer"
 tools: [Illustrator, Photoshop]
 disciplines: [graphic]
 cover: cover.jpg
-order: 9
+order: 12
 note: "Numbered callouts turn a spec sheet into a route: you follow the cable from the pole to the house."
 facts:
   - { label: "Year", value: "2025" }

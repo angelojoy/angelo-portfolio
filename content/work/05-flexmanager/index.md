@@ -8,7 +8,7 @@ role: "Art Director & Multimedia Designer"
 tools: [After Effects, Illustrator, Premiere Pro, Claude, ElevenLabs]
 disciplines: [motion, video]
 cover: cover.jpg
-order: 5
+order: 6
 note: "With 80+ modules, the real product was the template library, not any single video."
 bg: "#424242"
 hideCover: true
