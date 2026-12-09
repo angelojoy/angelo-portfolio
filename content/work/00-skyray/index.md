@@ -13,7 +13,7 @@ facts:
   - { label: "Project", value: "Diploma in UX Design, final case study" }
   - { label: "Scope", value: "UX research, interaction design, design system" }
   - { label: "Tools", value: "Figma, Miro, Procreate" }
-order: 0
+order: 8
 ---
 
 Booking a flight is a long, high-stakes form. This is how I took it from research to a high-fidelity prototype, designing the whole flow on my own as the final case study of my Professional Diploma in UX Design.

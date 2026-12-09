@@ -7,7 +7,7 @@ role: "Designer"
 tools: [Illustrator, Photoshop, InDesign]
 disciplines: [graphic]
 cover: cover.png
-order: 10
+order: 7
 hideCover: true
 gap: tight
 note: "I wanted the year to read as a story, so oversized type sets the pace and the projects follow."

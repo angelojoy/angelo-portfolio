@@ -8,7 +8,7 @@ role: "Designer"
 tools: [Illustrator, Photoshop]
 disciplines: [graphic]
 cover: cover.png
-order: 8
+order: 11
 note: "One visual system stretched from a square post to a site hoarding. Type and flowing shapes did the scaling."
 facts:
   - { label: "Year", value: "2025" }

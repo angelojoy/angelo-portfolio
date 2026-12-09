@@ -8,7 +8,7 @@ role: "Designer"
 tools: [Illustrator]
 disciplines: [graphic]
 cover: cover.jpg
-order: 6
+order: 5
 bg: "#1E205D"
 hideCover: true
 gap: none
