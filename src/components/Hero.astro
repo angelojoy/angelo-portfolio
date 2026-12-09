@@ -7,12 +7,11 @@ const lines = site.data.intro.map((s) => s.text);
 
 <section class="hero" aria-label="About">
   <h1 class="intro" aria-label={lines.join(' ')}>
-    {lines.map((line, i) => (
-      <span class="line" aria-hidden="true"><span class="inner">
-        {/* phones also break the first line after its first word, so the type can be bigger */}
-        {i === 0 ? <Fragment>{line.split(' ')[0]} <br class="phone-break" />{line.split(' ').slice(1).join(' ')}</Fragment> : line}
-      </span></span>
-    ))}
+    {lines.map((line) => {
+      const [first, ...rest] = line.split(' ');
+      {/* phones also break each line after its first word, so the type can be much bigger */}
+      return <span class="line" aria-hidden="true"><span class="inner">{first} <br class="phone-break" />{rest.join(' ')}</span></span>;
+    })}
   </h1>
   <img class="object" src="/hero-glasses.png" width="953" height="286" alt="Liquid chrome smart glasses" fetchpriority="high" />
   <button type="button" class="cue">
@@ -58,13 +57,13 @@ const lines = site.data.intro.map((s) => s.text);
   @keyframes nudge { 50% { transform: translateY(5px); } }
   @media (prefers-reduced-motion: reduce) { .cue svg { animation: none; } }
   @media (max-width: 720px) {
-    /* on tall phones, bottom-pinning left a big empty gap above the headline,
-       so the headline and glasses sit together in the middle of the screen instead */
-    .hero { --gw: 120vw; flex-direction: column; justify-content: center; align-items: stretch; padding-bottom: 56px; }
-    .object { position: relative; inset: auto; left: 50%; translate: -50% 0; margin: 0; }
-    .cue { right: auto; left: 50%; translate: -50% 0; bottom: 8px; white-space: nowrap; }
-    .intro { font-size: min(14.2vw, 12svh); }
+    /* phones: a big stacked headline fills the screen, with the glasses at the bottom above the cue */
+    .hero { --gw: 100vw; min-height: 440px; flex-direction: column; justify-content: flex-start; align-items: stretch; padding-bottom: 56px; }
+    /* as wide as "Designing" allows, or smaller if six lines wouldn't fit above the glasses */
+    .intro { margin-block: auto; font-size: min(20.5vw, calc((100svh - var(--header-h) - 80px - 30vw) / 5.7)); }
     .phone-break { display: inline; }
+    .object { position: relative; inset: auto; margin: 0; }
+    .cue { right: auto; left: 50%; translate: -50% 0; bottom: 8px; white-space: nowrap; }
   }
 </style>
 
