@@ -57,13 +57,13 @@ const lines = site.data.intro.map((s) => s.text);
   @keyframes nudge { 50% { transform: translateY(5px); } }
   @media (prefers-reduced-motion: reduce) { .cue svg { animation: none; } }
   @media (max-width: 720px) {
-    /* phones: a big stacked headline fills the screen, with the glasses at the bottom above the cue */
-    .hero { --gw: 100vw; min-height: 440px; flex-direction: column; justify-content: flex-start; align-items: stretch; padding-bottom: 56px; }
-    /* as wide as "Designing" allows, or smaller if six lines wouldn't fit above the glasses */
-    .intro { margin-block: auto; font-size: min(20.5vw, calc((100svh - var(--header-h) - 80px - 30vw) / 5.7)); }
+    /* phones: headline, glasses and cue form one group, centred on the screen.
+       The glasses sit over the last line like they do on desktop. */
+    .hero { --gw: 100vw; min-height: 440px; flex-direction: column; justify-content: center; align-items: stretch; padding-bottom: 24px; }
+    .intro { font-size: min(16.4vw, calc((100svh - var(--header-h) - 80px - 30vw) / 7.125)); }
     .phone-break { display: inline; }
-    .object { position: relative; inset: auto; margin: 0; }
-    .cue { right: auto; left: 50%; translate: -50% 0; bottom: 8px; white-space: nowrap; }
+    .object { position: relative; inset: auto; margin: calc(var(--gh) * -0.14) 0 0; }
+    .cue { position: relative; right: auto; bottom: auto; align-self: center; margin-top: 24px; white-space: nowrap; }
   }
 </style>
 
