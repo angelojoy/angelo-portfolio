@@ -15,6 +15,8 @@ photo: /portrait.jpg
 links:
   - label: LinkedIn
     url: https://www.linkedin.com/in/angelo-joy/
+  - label: GitHub
+    url: https://github.com/angelojoy
   # Résumé hidden for now. Uncomment to show it again (needs public/resume.pdf):
   # - label: Résumé · PDF
   #   url: /resume.pdf
@@ -57,3 +59,5 @@ From doodling in class as a kid in Dubai, I moved across the world to earn a Mas
 That journey turned an early love of graphic design into a dedicated practice: creating immersive digital experiences and design strategies that deliver for users and businesses alike.
 
 Outside of work you'll find me animating in <strong>After Effects</strong>, at the gym, or at home getting inspired by BPS.space and The Diary of a CEO. Or, put simply, I make things for the love of the game.
+
+The apps and prototypes I build are on <a href="https://github.com/angelojoy" target="_blank" rel="noopener">GitHub</a>.
