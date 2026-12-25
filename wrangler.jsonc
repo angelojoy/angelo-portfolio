@@ -1,7 +1,14 @@
 {
   "name": "angelo-portfolio",
+  "main": "./worker/index.js",
   "compatibility_date": "2026-10-27",
-  "assets": { "directory": "./dist" },
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    // Videos go through the Worker so they can be sent in chunks (Safari needs this).
+    // Everything else is served straight from ./dist as before.
+    "run_worker_first": ["/*.mp4", "/*.webm", "/*.MP4"]
+  },
   // Branch builds run `wrangler preview`, which requires this block (it can be empty).
   "previews": {}
 }
